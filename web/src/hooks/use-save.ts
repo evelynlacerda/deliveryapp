@@ -1,23 +1,23 @@
-import { useState } from 'react'
+import { useState } from "react";
 
 export function useSave() {
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
-  const [saved, setSaved] = useState(false)
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
 
   async function run(action: () => Promise<unknown>) {
-    setSaving(true)
-    setError('')
-    setSaved(false)
+    setSaving(true);
+    setError("");
+    setSaved(false);
     try {
-      await action()
-      setSaved(true)
-      return true
+      await action();
+      setSaved(true);
+      return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível salvar.')
-      return false
+      setError(err instanceof Error ? err.message : "Não foi possível salvar.");
+      return false;
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
@@ -27,12 +27,12 @@ export function useSave() {
     saved,
     run,
     fail: (message: string) => {
-      setSaved(false)
-      setError(message)
+      setSaved(false);
+      setError(message);
     },
     reset: () => {
-      setSaved(false)
-      setError('')
+      setSaved(false);
+      setError("");
     },
-  }
+  };
 }

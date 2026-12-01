@@ -10,7 +10,10 @@ export class NaoEncontradoError extends Error {}
 export class ConflitoError extends Error {}
 
 export function codigoErroPrisma(err: unknown): string | undefined {
-  return typeof err === "object" && err !== null && "code" in err && typeof err.code === "string"
+  return typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    typeof err.code === "string"
     ? err.code
     : undefined;
 }

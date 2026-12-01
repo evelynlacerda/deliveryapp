@@ -1,36 +1,39 @@
-import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Info, Lock } from 'lucide-react'
-import { Brand } from '@/components/brand'
-import { useBrand } from '@/context/brand'
-import { ThemeToggle } from '@/components/theme-toggle'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { useAuth } from '@/context/auth'
+import { useState } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Info, Lock } from "lucide-react";
+import { Brand } from "@/components/brand";
+import { useBrand } from "@/context/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useAuth } from "@/context/auth";
 
 export default function LoginPage() {
-  const { marca } = useBrand()
-  const { isAdmin, login } = useAuth()
-  const navigate = useNavigate()
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [mostrarSenha, setMostrarSenha] = useState(false)
+  const { marca } = useBrand();
+  const { isAdmin, login } = useAuth();
+  const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
-  if (isAdmin) return <Navigate to="/admin/dashboard" replace />
+  if (isAdmin) return <Navigate to="/admin/dashboard" replace />;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const form = new FormData(e.currentTarget)
-    setError('')
-    setLoading(true)
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    setError("");
+    setLoading(true);
     try {
-      await login(String(form.get('usuario') ?? '').trim(), String(form.get('senha') ?? ''))
-      navigate('/admin/dashboard', { replace: true })
+      await login(
+        String(form.get("usuario") ?? "").trim(),
+        String(form.get("senha") ?? ""),
+      );
+      navigate("/admin/dashboard", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível entrar.')
+      setError(err instanceof Error ? err.message : "Não foi possível entrar.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 

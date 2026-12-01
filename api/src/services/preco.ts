@@ -58,7 +58,9 @@ export function calcularPreco(params: {
   if (quantidade <= LIMITE_TABELA) {
     const faixa = faixas.find((f) => f.quantidade === quantidade);
     if (!faixa) {
-      throw new Error(`Faixa de preço para ${quantidade} unidades não cadastrada.`);
+      throw new Error(
+        `Faixa de preço para ${quantidade} unidades não cadastrada.`,
+      );
     }
     subtotalCentavos = faixa.valorCentavos;
   } else {
@@ -66,7 +68,10 @@ export function calcularPreco(params: {
   }
 
   let taxaEntregaCentavos = 0;
-  if (tipoEntrega === TipoEntrega.ENTREGA && quantidade < config.entregaGratisAPartirDe) {
+  if (
+    tipoEntrega === TipoEntrega.ENTREGA &&
+    quantidade < config.entregaGratisAPartirDe
+  ) {
     taxaEntregaCentavos =
       quantidade <= LIMITE_TAXA_PEDIDO_PEQUENO
         ? config.taxaEntregaAte49Centavos

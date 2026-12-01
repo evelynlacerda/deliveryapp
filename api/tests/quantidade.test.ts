@@ -16,7 +16,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await (await obterPrisma()).pedido.deleteMany({ where: { codigo: { in: codigosCriados } } });
+  await (
+    await obterPrisma()
+  ).pedido.deleteMany({ where: { codigo: { in: codigosCriados } } });
   await encerrar(app);
 });
 
@@ -29,7 +31,9 @@ const pedido = {
 };
 
 // Um valor pode quebrar mais de uma regra do mesmo campo (ex.: abaixo do mínimo e não múltiplo de 10): conta o campo uma vez.
-const camposComErro = (res: { json: () => { erros: { campo: string }[] } }) => [...new Set(res.json().erros.map((e) => e.campo))];
+const camposComErro = (res: { json: () => { erros: { campo: string }[] } }) => [
+  ...new Set(res.json().erros.map((e) => e.campo)),
+];
 
 // O limite do POST /pedido é de 10 por minuto: este arquivo usa menos que isso na soma dos casos que chegam à API.
 describe("pedidos acima de 1000 unidades", () => {
@@ -37,7 +41,10 @@ describe("pedidos acima de 1000 unidades", () => {
     const res = await postPedido({ ...pedido, quantidade: 1000 });
 
     expect(res.statusCode).toBe(201);
-    expect(res.json()).toMatchObject({ quantidadeTotal: 1000, total: "640.00" });
+    expect(res.json()).toMatchObject({
+      quantidadeTotal: 1000,
+      total: "640.00",
+    });
   });
 
   it.each([1010, 5000])("%i unidades é recusado", async (quantidade) => {

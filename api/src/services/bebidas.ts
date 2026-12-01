@@ -5,7 +5,13 @@ import { prisma } from "../lib/prisma.js";
 import { obterConfiguracao } from "./catalogo.js";
 
 // Nunca seleciona os bytes da foto nas listagens: só a data, que vira a "versão" da imagem.
-const selecao = { id: true, nome: true, preco: true, ativo: true, fotoAtualizadaEm: true } as const;
+const selecao = {
+  id: true,
+  nome: true,
+  preco: true,
+  ativo: true,
+  fotoAtualizadaEm: true,
+} as const;
 
 type BebidaDb = Prisma.BebidaGetPayload<{ select: typeof selecao }>;
 
@@ -18,14 +24,16 @@ const formatar = (b: BebidaDb) => ({
 });
 
 // Arredonda para centavos antes de gravar (evita 12.499999 vindo de ponto flutuante).
-const paraDecimal = (reais: number) => (Math.round(reais * 100) / 100).toFixed(2);
+const paraDecimal = (reais: number) =>
+  (Math.round(reais * 100) / 100).toFixed(2);
 
 // Trata "não encontrado" (P2025) das operações por id.
 async function porId<T>(operacao: () => Promise<T>): Promise<T> {
   try {
     return await operacao();
   } catch (err) {
-    if (codigoErroPrisma(err) === "P2025") throw new NaoEncontradoError("Bebida não encontrada.");
+    if (codigoErroPrisma(err) === "P2025")
+      throw new NaoEncontradoError("Bebida não encontrada.");
     throw err;
   }
 }
@@ -35,19 +43,29 @@ export async function listarBebidasAdmin() {
     obterConfiguracao(),
     prisma.bebida.findMany({ orderBy: { id: "asc" }, select: selecao }),
   ]);
-  return { vendaAtiva: config.vendaBebidasAtiva, bebidas: bebidas.map(formatar) };
+  return {
+    vendaAtiva: config.vendaBebidasAtiva,
+    bebidas: bebidas.map(formatar),
+  };
 }
 
 // O que o cliente vê: nada quando a venda está desligada; senão, só as bebidas ativas.
 export async function listarBebidasDisponiveis() {
   const config = await obterConfiguracao();
   if (!config.vendaBebidasAtiva) return [];
-  const bebidas = await prisma.bebida.findMany({ where: { ativo: true }, orderBy: { id: "asc" }, select: selecao });
+  const bebidas = await prisma.bebida.findMany({
+    where: { ativo: true },
+    orderBy: { id: "asc" },
+    select: selecao,
+  });
   return bebidas.map(formatar);
 }
 
 export async function atualizarVendaBebidas(ativa: boolean) {
-  await prisma.configuracao.update({ where: { id: 1 }, data: { vendaBebidasAtiva: ativa } });
+  await prisma.configuracao.update({
+    where: { id: 1 },
+    data: { vendaBebidasAtiva: ativa },
+  });
   return { vendaAtiva: ativa };
 }
 
@@ -59,7 +77,10 @@ export async function criarBebida(dados: { nome: string; preco: number }) {
   return formatar(bebida);
 }
 
-export function atualizarBebida(id: number, dados: { nome?: string; preco?: number; ativo?: boolean }) {
+export function atualizarBebida(
+  id: number,
+  dados: { nome?: string; preco?: number; ativo?: boolean },
+) {
   return porId(async () =>
     formatar(
       await prisma.bebida.update({
@@ -77,7 +98,9 @@ export function atualizarBebida(id: number, dados: { nome?: string; preco?: numb
 
 // Nenhum pedido referencia bebidas ainda, então excluir é definitivo.
 export function excluirBebida(id: number) {
-  return porId(() => prisma.bebida.delete({ where: { id }, select: { id: true } }));
+  return porId(() =>
+    prisma.bebida.delete({ where: { id }, select: { id: true } }),
+  );
 }
 
 export function salvarFoto(id: number, tipo: TipoFoto, base64: string) {
@@ -88,7 +111,11 @@ export function salvarFoto(id: number, tipo: TipoFoto, base64: string) {
     formatar(
       await prisma.bebida.update({
         where: { id },
-        data: { fotoDados: dados, fotoTipo: tipo, fotoAtualizadaEm: new Date() },
+        data: {
+          fotoDados: dados,
+          fotoTipo: tipo,
+          fotoAtualizadaEm: new Date(),
+        },
         select: selecao,
       }),
     ),

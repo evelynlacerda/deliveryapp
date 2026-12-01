@@ -18,7 +18,10 @@ import {
   atualizarTempoPreparo,
   atualizarValores,
 } from "../../services/catalogo.js";
-import { atualizarEnderecoRetirada, atualizarFuncionamento } from "../../services/funcionamento.js";
+import {
+  atualizarEnderecoRetirada,
+  atualizarFuncionamento,
+} from "../../services/funcionamento.js";
 
 export const adminConfigRoutes: FastifyPluginAsyncZod = async (app) => {
   app.put(
@@ -67,13 +70,23 @@ export const adminConfigRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.put(
     "/pix",
-    { schema: { body: atualizarPixSchema, response: { 200: pixRespostaSchema } } },
+    {
+      schema: {
+        body: atualizarPixSchema,
+        response: { 200: pixRespostaSchema },
+      },
+    },
     async (request) => atualizarPix(request.body),
   );
 
   app.put(
     "/valores",
-    { schema: { body: atualizarValoresSchema, response: { 200: valoresRespostaSchema } } },
+    {
+      schema: {
+        body: atualizarValoresSchema,
+        response: { 200: valoresRespostaSchema },
+      },
+    },
     async (request) => atualizarValores(request.body),
   );
 };

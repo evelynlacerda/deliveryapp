@@ -33,7 +33,8 @@ export async function autenticar(app: FastifyInstance) {
   return { authorization: `Bearer ${res.json().token}` };
 }
 
-export const horarioFuturo = (horas = 2) => new Date(Date.now() + horas * 3600_000).toISOString();
+export const horarioFuturo = (horas = 2) =>
+  new Date(Date.now() + horas * 3600_000).toISOString();
 
 /**
  * Cria o pedido pelo service (sem HTTP) para não gastar o rate-limit do POST /pedido.
@@ -70,8 +71,8 @@ export async function criarPedidoDireto(dados: {
   });
 }
 
-/** 
- * Guarda a configuração e a tabela de preços; devolve a função que as restaura. 
+/**
+ * Guarda a configuração e a tabela de preços; devolve a função que as restaura.
  * */
 export async function salvarConfiguracao() {
   const prisma = await obterPrisma();

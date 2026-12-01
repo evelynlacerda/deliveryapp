@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { criarPedidoSchema, normalizarTelefone } from "../src/schemas/pedido.js";
+import {
+  criarPedidoSchema,
+  normalizarTelefone,
+} from "../src/schemas/pedido.js";
 
 const base = {
   nomeCliente: "Ana Souza",
@@ -8,7 +11,8 @@ const base = {
   tipoEntrega: "RETIRADA",
   quantidade: 50,
 };
-const MSG = "Informe um celular com DDD + 9 (ex.: (44) 91234-5678). Não inclua o +55 do Brasil.";
+const MSG =
+  "Informe um celular com DDD + 9 (ex.: (44) 91234-5678). Não inclua o +55 do Brasil.";
 
 const telefoneDe = (telefone: string) => {
   const r = criarPedidoSchema.safeParse({ ...base, telefone });

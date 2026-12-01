@@ -1,10 +1,18 @@
-import { useState } from 'react'
-import { MapPinCheck } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { useState } from "react";
+import { MapPinCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export function AvisoEntrega() {
-  const [aberto, setAberto] = useState(true)
+  const [aberto, setAberto] = useState(true);
 
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
@@ -14,7 +22,8 @@ export function AvisoEntrega() {
             <MapPinCheck className="size-5" /> Entregas apenas em Paiçandu, PR
           </DialogTitle>
           <DialogDescription>
-            No momento só entregamos em Paiçandu. Se você mora em outra cidade, pode fazer o pedido e retirar com a gente.
+            No momento só entregamos em Paiçandu. Se você mora em outra cidade,
+            pode fazer o pedido e retirar com a gente.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -22,5 +31,5 @@ export function AvisoEntrega() {
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

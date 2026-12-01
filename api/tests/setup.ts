@@ -15,5 +15,9 @@ const horaBrasilia = (agora.getUTCHours() + 24 - 3) % 24;
 if (horaBrasilia < 9 || horaBrasilia >= 17) {
   const meioDia = new Date(agora.getTime() - 3 * 3600_000);
   meioDia.setUTCHours(12, 0, 0, 0);
-  vi.useFakeTimers({ toFake: ["Date"], now: new Date(meioDia.getTime() + 3 * 3600_000), shouldAdvanceTime: true });
+  vi.useFakeTimers({
+    toFake: ["Date"],
+    now: new Date(meioDia.getTime() + 3 * 3600_000),
+    shouldAdvanceTime: true,
+  });
 }

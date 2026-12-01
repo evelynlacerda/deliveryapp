@@ -16,7 +16,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await (await obterPrisma()).pedido.deleteMany({ where: { codigo: { in: codigosCriados } } });
+  await (
+    await obterPrisma()
+  ).pedido.deleteMany({ where: { codigo: { in: codigosCriados } } });
   await encerrar(app);
 });
 
@@ -53,11 +55,18 @@ describe("retirada no local", () => {
     const res = await postPedido({ ...retirada, horarioAgendado });
 
     expect(res.statusCode).toBe(201);
-    expect(res.json()).toMatchObject({ tipoEntrega: "RETIRADA", horarioAgendado, total: "13.00" });
+    expect(res.json()).toMatchObject({
+      tipoEntrega: "RETIRADA",
+      horarioAgendado,
+      total: "13.00",
+    });
   });
 
   it("horário agendado no passado é recusado", async () => {
-    const res = await postPedido({ ...retirada, horarioAgendado: "2020-01-01T10:00:00-03:00" });
+    const res = await postPedido({
+      ...retirada,
+      horarioAgendado: "2020-01-01T10:00:00-03:00",
+    });
 
     expect(res.statusCode).toBe(400);
     expect(res.json().erros[0]).toMatchObject({

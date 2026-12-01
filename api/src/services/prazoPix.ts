@@ -32,8 +32,18 @@ export function calcularPrazoPix(params: {
   horasAteLimite: number;
   horasAcimaLimite: number;
 }): PrazoPix {
-  const { agora, horarioAgendado, quantidade, horasAteLimite, horasAcimaLimite } = params;
-  const imediato: PrazoPix = { imediato: true, horasAntecedencia: null, pagarAte: null };
+  const {
+    agora,
+    horarioAgendado,
+    quantidade,
+    horasAteLimite,
+    horasAcimaLimite,
+  } = params;
+  const imediato: PrazoPix = {
+    imediato: true,
+    horasAntecedencia: null,
+    pagarAte: null,
+  };
 
   if (!horarioAgendado) return imediato;
   if (diaEmBrasilia(horarioAgendado) === diaEmBrasilia(agora)) return imediato;

@@ -29,40 +29,71 @@ export const adminBebidasRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.put(
     "/bebidas/venda",
-    { schema: { body: atualizarVendaBebidasSchema, response: { 200: vendaBebidasRespostaSchema } } },
+    {
+      schema: {
+        body: atualizarVendaBebidasSchema,
+        response: { 200: vendaBebidasRespostaSchema },
+      },
+    },
     async (request) => atualizarVendaBebidas(request.body.ativa),
   );
 
   app.post(
     "/bebidas",
-    { schema: { body: criarBebidaSchema, response: { 201: bebidaRespostaSchema } } },
-    async (request, reply) => reply.status(201).send(await criarBebida(request.body)),
+    {
+      schema: {
+        body: criarBebidaSchema,
+        response: { 201: bebidaRespostaSchema },
+      },
+    },
+    async (request, reply) =>
+      reply.status(201).send(await criarBebida(request.body)),
   );
 
   app.patch(
     "/bebidas/:id",
-    { schema: { params: idBebidaSchema, body: atualizarBebidaSchema, response: { 200: bebidaRespostaSchema } } },
+    {
+      schema: {
+        params: idBebidaSchema,
+        body: atualizarBebidaSchema,
+        response: { 200: bebidaRespostaSchema },
+      },
+    },
     async (request) => atualizarBebida(request.params.id, request.body),
   );
 
-  app.delete("/bebidas/:id", { schema: { params: idBebidaSchema } }, async (request, reply) => {
-    await excluirBebida(request.params.id);
-    return reply.status(204).send();
-  });
+  app.delete(
+    "/bebidas/:id",
+    { schema: { params: idBebidaSchema } },
+    async (request, reply) => {
+      await excluirBebida(request.params.id);
+      return reply.status(204).send();
+    },
+  );
 
   // Foto enviada como JSON (base64), como a logo: sem plugin de upload e funciona em serverless.
   app.put(
     "/bebidas/:id/foto",
     {
       bodyLimit: 1024 * 1024,
-      schema: { params: idBebidaSchema, body: enviarFotoSchema, response: { 200: bebidaRespostaSchema } },
+      schema: {
+        params: idBebidaSchema,
+        body: enviarFotoSchema,
+        response: { 200: bebidaRespostaSchema },
+      },
     },
-    async (request) => salvarFoto(request.params.id, request.body.tipo, request.body.dados),
+    async (request) =>
+      salvarFoto(request.params.id, request.body.tipo, request.body.dados),
   );
 
   app.delete(
     "/bebidas/:id/foto",
-    { schema: { params: idBebidaSchema, response: { 200: bebidaRespostaSchema } } },
+    {
+      schema: {
+        params: idBebidaSchema,
+        response: { 200: bebidaRespostaSchema },
+      },
+    },
     async (request) => removerFoto(request.params.id),
   );
 };

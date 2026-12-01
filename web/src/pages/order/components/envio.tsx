@@ -126,9 +126,7 @@ const Envio = ({
             placeholder="Ex.: Rua das Flores"
             aria-invalid={!!erros.endereco}
           />
-          {erros.endereco && (
-            <p className="field__error">{erros.endereco}</p>
-          )}
+          {erros.endereco && <p className="field__error">{erros.endereco}</p>}
         </div>
       )}
       {tipo === "ENTREGA" && (
@@ -176,9 +174,9 @@ const Envio = ({
             aria-invalid={!!erros.pontoReferencia}
           />
           <p className="field__hint">
-            Se o endereço tiver divisões (casa A, B ou C, bloco, apartamento
-            ou fundos), informe aqui qual é a sua. Assim o entregador
-            encontra você sem precisar ligar.
+            Se o endereço tiver divisões (casa A, B ou C, bloco, apartamento ou
+            fundos), informe aqui qual é a sua. Assim o entregador encontra você
+            sem precisar ligar.
           </p>
           {erros.pontoReferencia && (
             <p className="field__error">{erros.pontoReferencia}</p>
@@ -240,12 +238,10 @@ const Envio = ({
           {erros.horarioAgendado ? (
             <p className="field__error">{erros.horarioAgendado}</p>
           ) : (
-            (horarioAtendimento ||
-              (tipo === "ENTREGA" && semEntregaHoje)) && (
+            (horarioAtendimento || (tipo === "ENTREGA" && semEntregaHoje)) && (
               <p className="field__hint">
                 {[
-                  horarioAtendimento &&
-                    `Atendimento ${horarioAtendimento}.`,
+                  horarioAtendimento && `Atendimento ${horarioAtendimento}.`,
                   tipo === "ENTREGA" &&
                     semEntregaHoje &&
                     "Entregas a partir de amanhã.",

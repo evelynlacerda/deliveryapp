@@ -1,6 +1,14 @@
-import { FormaPagamento, StatusPedido, TipoEntrega } from "../generated/prisma/enums.js";
+import {
+  FormaPagamento,
+  StatusPedido,
+  TipoEntrega,
+} from "../generated/prisma/enums.js";
 import { gerarCodigoPedido } from "../lib/codigo.js";
-import { NaoEncontradoError, RegraDeNegocioError, codigoErroPrisma } from "../lib/errors.js";
+import {
+  NaoEncontradoError,
+  RegraDeNegocioError,
+  codigoErroPrisma,
+} from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
 import type { CriarPedidoInput } from "../schemas/pedido.js";
 import { validarPedidoNoFuncionamento } from "./funcionamento.js";
@@ -12,14 +20,24 @@ export class SaborInvalidoError extends RegraDeNegocioError {}
 // Etapas possíveis de cada pedido:
 // - entrega nunca fica "pronto para retirada" e vice-versa;
 // - pedidos com Pix passam por "aguardando pagamento" e "pagamento aprovado" no lugar de "aguardando".
-export function statusPermitidos(tipo: TipoEntrega, forma: FormaPagamento): StatusPedido[] {
+export function statusPermitidos(
+  tipo: TipoEntrega,
+  forma: FormaPagamento,
+): StatusPedido[] {
   const inicio =
     forma === FormaPagamento.PIX
       ? [StatusPedido.AGUARDANDO_PAGAMENTO, StatusPedido.PAGAMENTO_APROVADO]
       : [StatusPedido.AGUARDANDO];
   const etapaDeSaida =
-    tipo === TipoEntrega.ENTREGA ? StatusPedido.EM_ROTA_ENTREGA : StatusPedido.PRONTO_RETIRADA;
-  return [...inicio, StatusPedido.EM_PRODUCAO, etapaDeSaida, StatusPedido.FINALIZADO];
+    tipo === TipoEntrega.ENTREGA
+      ? StatusPedido.EM_ROTA_ENTREGA
+      : StatusPedido.PRONTO_RETIRADA;
+  return [
+    ...inicio,
+    StatusPedido.EM_PRODUCAO,
+    etapaDeSaida,
+    StatusPedido.FINALIZADO,
+  ];
 }
 
 const TENTATIVAS_CODIGO = 5;
@@ -32,7 +50,12 @@ const incluirItens = {
 const paraDecimal = (centavos: number) => (centavos / 100).toFixed(2);
 
 function codigoDuplicado(err: unknown): boolean {
-  return typeof err === "object" && err !== null && "code" in err && err.code === "P2002";
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    err.code === "P2002"
+  );
 }
 
 export async function criarPedido(input: CriarPedidoInput) {
@@ -43,24 +66,36 @@ export async function criarPedido(input: CriarPedidoInput) {
 
   validarPedidoNoFuncionamento(
     config,
-    { tipoEntrega: input.tipoEntrega, horarioAgendado: input.horarioAgendado ?? null },
+    {
+      tipoEntrega: input.tipoEntrega,
+      horarioAgendado: input.horarioAgendado ?? null,
+    },
     new Date(),
   );
 
   if (input.sabores.length > 0) {
     const ids = input.sabores.map((s) => s.saborId);
-    const ativos = await prisma.sabor.count({ where: { id: { in: ids }, ativo: true } });
+    const ativos = await prisma.sabor.count({
+      where: { id: { in: ids }, ativo: true },
+    });
     if (ativos !== ids.length) {
-      throw new SaborInvalidoError("Um ou mais sabores não existem ou estão indisponíveis.");
+      throw new SaborInvalidoError(
+        "Um ou mais sabores não existem ou estão indisponíveis.",
+      );
     }
   }
 
   const preco = calcularPreco({
     quantidade: input.quantidade,
     tipoEntrega: input.tipoEntrega,
-    faixas: faixas.map((f) => ({ quantidade: f.quantidade, valorCentavos: paraCentavos(f.valor) })),
+    faixas: faixas.map((f) => ({
+      quantidade: f.quantidade,
+      valorCentavos: paraCentavos(f.valor),
+    })),
     config: {
-      valorUnidadeAcimaDe100Centavos: paraCentavos(config.valorUnidadeAcimaDe100),
+      valorUnidadeAcimaDe100Centavos: paraCentavos(
+        config.valorUnidadeAcimaDe100,
+      ),
       taxaEntregaCentavos: paraCentavos(config.taxaEntregaDe50a199),
       taxaEntregaAte49Centavos: paraCentavos(config.taxaEntregaAte49),
       entregaGratisAPartirDe: config.entregaGratisAPartirDe,
@@ -70,18 +105,31 @@ export async function criarPedido(input: CriarPedidoInput) {
   // Bebidas: a escolha é obrigatória (uma ou mais bebidas, ou lista vazia = não quer) enquanto a venda
   // está ligada e há bebidas ativas.
   const bebidasDisponiveis = config.vendaBebidasAtiva
-    ? await prisma.bebida.findMany({ where: { ativo: true }, select: { id: true, nome: true, preco: true } })
+    ? await prisma.bebida.findMany({
+        where: { ativo: true },
+        select: { id: true, nome: true, preco: true },
+      })
     : [];
   if (input.bebidas === undefined && bebidasDisponiveis.length > 0) {
-    throw new RegraDeNegocioError('Escolha as bebidas ou marque "Não quero bebida".');
+    throw new RegraDeNegocioError(
+      'Escolha as bebidas ou marque "Não quero bebida".',
+    );
   }
   const bebidasPedidas = (input.bebidas ?? []).map((item) => {
     const bebida = bebidasDisponiveis.find((b) => b.id === item.bebidaId);
-    if (!bebida) throw new RegraDeNegocioError("Uma das bebidas escolhidas não existe ou está indisponível.");
-    return { nome: bebida.nome, valorUnitario: paraDecimal(paraCentavos(bebida.preco)), quantidade: item.quantidade };
+    if (!bebida)
+      throw new RegraDeNegocioError(
+        "Uma das bebidas escolhidas não existe ou está indisponível.",
+      );
+    return {
+      nome: bebida.nome,
+      valorUnitario: paraDecimal(paraCentavos(bebida.preco)),
+      quantidade: item.quantidade,
+    };
   });
   const totalBebidasCentavos = bebidasPedidas.reduce(
-    (soma, b) => soma + Math.round(Number(b.valorUnitario) * 100) * b.quantidade,
+    (soma, b) =>
+      soma + Math.round(Number(b.valorUnitario) * 100) * b.quantidade,
     0,
   );
   const totalCentavos = preco.totalCentavos + totalBebidasCentavos;
@@ -89,7 +137,10 @@ export async function criarPedido(input: CriarPedidoInput) {
   // Pedido misto vira um único item sem sabor.
   const itens =
     input.sabores.length > 0
-      ? input.sabores.map((s) => ({ saborId: s.saborId, quantidade: s.quantidade ?? null }))
+      ? input.sabores.map((s) => ({
+          saborId: s.saborId,
+          quantidade: s.quantidade ?? null,
+        }))
       : [{ saborId: null, quantidade: input.quantidade }];
 
   const ehEntrega = input.tipoEntrega === TipoEntrega.ENTREGA;
@@ -104,8 +155,10 @@ export async function criarPedido(input: CriarPedidoInput) {
       })
     : null;
 
-  const precisaTroco = input.formaPagamento === FormaPagamento.DINHEIRO && input.precisaTroco;
-  const trocoParaCentavos = precisaTroco && input.trocoPara ? Math.round(input.trocoPara * 100) : null;
+  const precisaTroco =
+    input.formaPagamento === FormaPagamento.DINHEIRO && input.precisaTroco;
+  const trocoParaCentavos =
+    precisaTroco && input.trocoPara ? Math.round(input.trocoPara * 100) : null;
   if (trocoParaCentavos !== null && trocoParaCentavos <= totalCentavos) {
     throw new RegraDeNegocioError(
       `O valor para o troco deve ser maior que o total do pedido (R$ ${paraDecimal(totalCentavos).replace(".", ",")}).`,
@@ -125,12 +178,17 @@ export async function criarPedido(input: CriarPedidoInput) {
           bairro: ehEntrega ? (input.bairro ?? null) : null,
           pontoReferencia: ehEntrega ? (input.pontoReferencia ?? null) : null,
           observacao: input.observacao ?? null,
-          enderecoRetirada: ehEntrega ? null : (config.enderecoRetirada ?? null),
+          enderecoRetirada: ehEntrega
+            ? null
+            : (config.enderecoRetirada ?? null),
           horarioAgendado: input.horarioAgendado ?? null,
           formaPagamento: input.formaPagamento,
           precisaTroco,
-          trocoPara: trocoParaCentavos === null ? null : paraDecimal(trocoParaCentavos),
-          status: ehPix ? StatusPedido.AGUARDANDO_PAGAMENTO : StatusPedido.AGUARDANDO,
+          trocoPara:
+            trocoParaCentavos === null ? null : paraDecimal(trocoParaCentavos),
+          status: ehPix
+            ? StatusPedido.AGUARDANDO_PAGAMENTO
+            : StatusPedido.AGUARDANDO,
           pixAntecedenciaHoras: prazoPix?.horasAntecedencia ?? null,
           pagarAte: prazoPix?.pagarAte ?? null,
           quantidadeTotal: input.quantidade,
@@ -153,22 +211,34 @@ export function buscarPedidoPorCodigo(codigo: string) {
   return prisma.pedido.findUnique({ where: { codigo }, include: incluirItens });
 }
 
-export type PedidoComItens = NonNullable<Awaited<ReturnType<typeof buscarPedidoPorCodigo>>>;
+export type PedidoComItens = NonNullable<
+  Awaited<ReturnType<typeof buscarPedidoPorCodigo>>
+>;
 
 // O admin pode voltar uma etapa (para corrigir um clique errado); só não pode usar uma etapa
 // que não existe para aquele pedido. Manter o status atual é sempre aceito (pedidos antigos).
-export async function atualizarStatusPedido(codigo: string, status: StatusPedido) {
+export async function atualizarStatusPedido(
+  codigo: string,
+  status: StatusPedido,
+) {
   const pedido = await prisma.pedido.findUnique({
     where: { codigo },
     select: { tipoEntrega: true, formaPagamento: true, status: true },
   });
   if (!pedido) throw new NaoEncontradoError("Pedido não encontrado.");
 
-  const permitidos = statusPermitidos(pedido.tipoEntrega, pedido.formaPagamento);
+  const permitidos = statusPermitidos(
+    pedido.tipoEntrega,
+    pedido.formaPagamento,
+  );
   if (status !== pedido.status && !permitidos.includes(status)) {
     const existeNoTipo =
-      statusPermitidos(pedido.tipoEntrega, FormaPagamento.PIX).includes(status) ||
-      statusPermitidos(pedido.tipoEntrega, FormaPagamento.DINHEIRO).includes(status);
+      statusPermitidos(pedido.tipoEntrega, FormaPagamento.PIX).includes(
+        status,
+      ) ||
+      statusPermitidos(pedido.tipoEntrega, FormaPagamento.DINHEIRO).includes(
+        status,
+      );
     throw new RegraDeNegocioError(
       existeNoTipo
         ? `O status ${status} não existe para pedidos ${pedido.formaPagamento === FormaPagamento.PIX ? "pagos com Pix" : "pagos sem Pix"}.`
@@ -176,21 +246,36 @@ export async function atualizarStatusPedido(codigo: string, status: StatusPedido
     );
   }
 
-  return prisma.pedido.update({ where: { codigo }, data: { status }, include: incluirItens });
+  return prisma.pedido.update({
+    where: { codigo },
+    data: { status },
+    include: incluirItens,
+  });
 }
 
 // Pedidos sem horário agendado ("para quando ficar pronto"): o admin informa quanto tempo vai levar
 // e a previsão passa a contar a partir de agora.
-export async function definirTempoPreparoPedido(codigo: string, minutos: number) {
-  const pedido = await prisma.pedido.findUnique({ where: { codigo }, select: { horarioAgendado: true } });
+export async function definirTempoPreparoPedido(
+  codigo: string,
+  minutos: number,
+) {
+  const pedido = await prisma.pedido.findUnique({
+    where: { codigo },
+    select: { horarioAgendado: true },
+  });
   if (!pedido) throw new NaoEncontradoError("Pedido não encontrado.");
   if (pedido.horarioAgendado) {
-    throw new RegraDeNegocioError("Este pedido tem horário agendado; o tempo de preparo só vale para pedidos sem horário.");
+    throw new RegraDeNegocioError(
+      "Este pedido tem horário agendado; o tempo de preparo só vale para pedidos sem horário.",
+    );
   }
 
   return prisma.pedido.update({
     where: { codigo },
-    data: { tempoPreparoMin: minutos, previsaoEm: new Date(Date.now() + minutos * 60_000) },
+    data: {
+      tempoPreparoMin: minutos,
+      previsaoEm: new Date(Date.now() + minutos * 60_000),
+    },
     include: incluirItens,
   });
 }
@@ -200,7 +285,8 @@ export async function excluirPedido(codigo: string) {
   try {
     await prisma.pedido.delete({ where: { codigo } });
   } catch (err) {
-    if (codigoErroPrisma(err) === "P2025") throw new NaoEncontradoError("Pedido não encontrado.");
+    if (codigoErroPrisma(err) === "P2025")
+      throw new NaoEncontradoError("Pedido não encontrado.");
     throw err;
   }
 }
@@ -209,7 +295,11 @@ export async function excluirPedido(codigo: string) {
 const inicioDoDia = (dia: string) => new Date(`${dia}T00:00:00.000-03:00`);
 const fimDoDia = (dia: string) => new Date(`${dia}T23:59:59.999-03:00`);
 
-export function listarPedidos(filtros: { status?: StatusPedido; de?: string; ate?: string }) {
+export function listarPedidos(filtros: {
+  status?: StatusPedido;
+  de?: string;
+  ate?: string;
+}) {
   return prisma.pedido.findMany({
     where: {
       ...(filtros.status && { status: filtros.status }),

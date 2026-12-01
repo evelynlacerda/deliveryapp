@@ -5,7 +5,7 @@
 Projeto de portfólio: uma aplicação de delivery para uma única loja, com a página de pedidos do cliente e um painel de administração. **Tudo aqui é demonstrativo e aberto ao público**: os dados são fictícios, qualquer pessoa pode testar o painel e os pedidos são apagados todos os dias.
 
 > **Documentação:** [Acesse aqui](https://deliveryapp-doc.vercel.app) |
-> **Demo online:** [DeliveryApp](https://deliveryapp-demo.vercel.app/pedido)<br> 
+> **Demo online:** [DeliveryApp](https://deliveryapp-demo.vercel.app/pedido)<br>
 > **Login de teste do painel:** usuário `admin123` · senha `123deliveryapp!`
 
 ## O que o app faz
@@ -25,21 +25,21 @@ Projeto de portfólio: uma aplicação de delivery para uma única loja, com a p
 
 Como o painel é público, o app roda com `MODO_DEMO=true`:
 
-| O quê | Comportamento |
-|---|---|
-| Nome do estabelecimento | Fixo em "DeliveryApp" |
-| Chave Pix, favorecido, banco e WhatsApp | Fixos e fictícios (chave `12345678900`), para ninguém cadastrar os próprios dados. O painel avisa que estão inalterados por segurança. Só o prazo do pagamento Pix é editável. |
-| Pedidos | Todos são apagados uma vez por dia (cron às 03:00 UTC, meia-noite em Brasília) para o banco não encher |
-| Demais configurações (preços, sabores, horários, cores, logo) | Editáveis por qualquer visitante |
+| O quê                                                         | Comportamento                                                                                                                                                                  |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Nome do estabelecimento                                       | Fixo em "DeliveryApp"                                                                                                                                                          |
+| Chave Pix, favorecido, banco e WhatsApp                       | Fixos e fictícios (chave `12345678900`), para ninguém cadastrar os próprios dados. O painel avisa que estão inalterados por segurança. Só o prazo do pagamento Pix é editável. |
+| Pedidos                                                       | Todos são apagados uma vez por dia (cron às 03:00 UTC, meia-noite em Brasília) para o banco não encher                                                                         |
+| Demais configurações (preços, sabores, horários, cores, logo) | Editáveis por qualquer visitante                                                                                                                                               |
 
 Não informe dados pessoais reais. Nada do que é enviado deve ser considerado privado.
 
 ## Tecnologias
 
-| Pasta | O que é | Detalhes |
-|---|---|---|
+| Pasta                   | O que é                                                                            | Detalhes                                        |
+| ----------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------- |
 | [`api/`](api/README.md) | API REST: Node.js 24, Fastify 5, TypeScript, Prisma 7, PostgreSQL (Neon), Zod, JWT | regras de negócio em [`api/APP.md`](api/APP.md) |
-| [`web/`](web/README.md) | Front: React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui | página do cliente e painel do admin |
+| [`web/`](web/README.md) | Front: React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui                      | página do cliente e painel do admin             |
 
 Também: testes automatizados com Vitest (API e web), GitHub Actions para rodar os testes e deploy na Vercel (dois projetos) com o banco no Neon.
 
@@ -86,11 +86,11 @@ Na API, defina `MODO_DEMO=false` e rode `npm run db:seed` (em vez de `db:seed:de
 
 ## Variáveis de ambiente da demo (API)
 
-| Variável | Para quê |
-|---|---|
-| `MODO_DEMO` | `true` (padrão) trava nome, Pix, favorecido, banco e WhatsApp. `false` libera. |
-| `CRON_SECRET` | Segredo (mínimo 16 caracteres) que a Vercel Cron envia ao chamar `GET /cron/limpar-pedidos`. Sem ele a limpeza diária fica desligada. |
-| `ADMIN_USER`, `ADMIN_PASSWORD` | Login criado pelo seed. Na demo: `admin123` / `123deliveryapp!`. |
+| Variável                       | Para quê                                                                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `MODO_DEMO`                    | `true` (padrão) trava nome, Pix, favorecido, banco e WhatsApp. `false` libera.                                                        |
+| `CRON_SECRET`                  | Segredo (mínimo 16 caracteres) que a Vercel Cron envia ao chamar `GET /cron/limpar-pedidos`. Sem ele a limpeza diária fica desligada. |
+| `ADMIN_USER`, `ADMIN_PASSWORD` | Login criado pelo seed. Na demo: `admin123` / `123deliveryapp!`.                                                                      |
 
 A lista completa está em [`api/README.md`](api/README.md).
 

@@ -1,5 +1,9 @@
 import type { TipoChavePix } from "../generated/prisma/enums.js";
-import { ConflitoError, NaoEncontradoError, codigoErroPrisma } from "../lib/errors.js";
+import {
+  ConflitoError,
+  NaoEncontradoError,
+  codigoErroPrisma,
+} from "../lib/errors.js";
 import { env } from "../lib/env.js";
 import {
   PIX_BANCO_DEMO,
@@ -46,7 +50,10 @@ export async function obterValores() {
   ]);
 
   return {
-    faixas: faixas.map((f) => ({ quantidade: f.quantidade, valor: f.valor.toFixed(2) })),
+    faixas: faixas.map((f) => ({
+      quantidade: f.quantidade,
+      valor: f.valor.toFixed(2),
+    })),
     acimaDe: {
       quantidade: LIMITE_TABELA,
       valorPorUnidade: config.valorUnidadeAcimaDe100.toFixed(2),
@@ -59,7 +66,10 @@ export async function obterValores() {
 
 export async function obterTempoPreparo() {
   const config = await obterConfiguracao();
-  return { minimoMin: config.tempoPreparoMinimoMin, maximoMin: config.tempoPreparoMaximoMin };
+  return {
+    minimoMin: config.tempoPreparoMinimoMin,
+    maximoMin: config.tempoPreparoMaximoMin,
+  };
 }
 
 export async function obterTaxasEntrega() {
@@ -94,15 +104,24 @@ export async function obterPix() {
 }
 
 // Edições do admin
-export async function atualizarTempoPreparo(dados: { minimoMin: number; maximoMin: number }) {
+export async function atualizarTempoPreparo(dados: {
+  minimoMin: number;
+  maximoMin: number;
+}) {
   await prisma.configuracao.update({
     where: { id: 1 },
-    data: { tempoPreparoMinimoMin: dados.minimoMin, tempoPreparoMaximoMin: dados.maximoMin },
+    data: {
+      tempoPreparoMinimoMin: dados.minimoMin,
+      tempoPreparoMaximoMin: dados.maximoMin,
+    },
   });
   return obterTempoPreparo();
 }
 
-export async function atualizarTaxasEntrega(dados: { taxaAte49: number; taxaDe50a199: number }) {
+export async function atualizarTaxasEntrega(dados: {
+  taxaAte49: number;
+  taxaDe50a199: number;
+}) {
   await prisma.configuracao.update({
     where: { id: 1 },
     data: {
@@ -126,10 +145,18 @@ export async function atualizarPix(dados: {
     where: { id: 1 },
     data: {
       // Demo: tipo, chave, favorecido, banco e WhatsApp não mudam; só os prazos do Pix são editáveis.
-      ...(!env.MODO_DEMO && { tipoChavePix: dados.tipo, chavePix: dados.chave }),
-      ...(!env.MODO_DEMO && dados.titular !== undefined && { titularPix: dados.titular }),
-      ...(!env.MODO_DEMO && dados.banco !== undefined && { bancoPix: dados.banco }),
-      ...(!env.MODO_DEMO && dados.whatsapp !== undefined && { whatsappEstabelecimento: dados.whatsapp }),
+      ...(!env.MODO_DEMO && {
+        tipoChavePix: dados.tipo,
+        chavePix: dados.chave,
+      }),
+      ...(!env.MODO_DEMO &&
+        dados.titular !== undefined && { titularPix: dados.titular }),
+      ...(!env.MODO_DEMO &&
+        dados.banco !== undefined && { bancoPix: dados.banco }),
+      ...(!env.MODO_DEMO &&
+        dados.whatsapp !== undefined && {
+          whatsappEstabelecimento: dados.whatsapp,
+        }),
       ...(dados.antecedenciaAteLimiteHoras !== undefined && {
         pixAntecedenciaAteLimiteHoras: dados.antecedenciaAteLimiteHoras,
       }),
@@ -154,7 +181,9 @@ export async function atualizarValores(dados: {
     ),
     prisma.configuracao.update({
       where: { id: 1 },
-      data: { valorUnidadeAcimaDe100: paraDecimal(dados.valorUnidadeAcimaDe100) },
+      data: {
+        valorUnidadeAcimaDe100: paraDecimal(dados.valorUnidadeAcimaDe100),
+      },
     }),
   ]);
   return obterValores();
@@ -167,13 +196,17 @@ export async function criarSabor(nome: string) {
       select: { id: true, nome: true, ativo: true },
     });
   } catch (err) {
-    if (codigoErroPrisma(err) === "P2002") throw new ConflitoError("Já existe um sabor com esse nome.");
+    if (codigoErroPrisma(err) === "P2002")
+      throw new ConflitoError("Já existe um sabor com esse nome.");
     throw err;
   }
 }
 
 // Sabores não são apagados (pedidos antigos os referenciam): "remover" é desativar.
-export async function atualizarSabor(id: number, dados: { nome?: string; ativo?: boolean }) {
+export async function atualizarSabor(
+  id: number,
+  dados: { nome?: string; ativo?: boolean },
+) {
   try {
     return await prisma.sabor.update({
       where: { id },
@@ -182,8 +215,10 @@ export async function atualizarSabor(id: number, dados: { nome?: string; ativo?:
     });
   } catch (err) {
     const codigo = codigoErroPrisma(err);
-    if (codigo === "P2025") throw new NaoEncontradoError("Sabor não encontrado.");
-    if (codigo === "P2002") throw new ConflitoError("Já existe um sabor com esse nome.");
+    if (codigo === "P2025")
+      throw new NaoEncontradoError("Sabor não encontrado.");
+    if (codigo === "P2002")
+      throw new ConflitoError("Já existe um sabor com esse nome.");
     throw err;
   }
 }

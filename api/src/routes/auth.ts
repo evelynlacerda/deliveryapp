@@ -19,10 +19,19 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const admin = await autenticarAdmin(request.body.usuario, request.body.senha);
-      if (!admin) return reply.status(401).send({ mensagem: "Usuário ou senha inválidos." });
+      const admin = await autenticarAdmin(
+        request.body.usuario,
+        request.body.senha,
+      );
+      if (!admin)
+        return reply
+          .status(401)
+          .send({ mensagem: "Usuário ou senha inválidos." });
 
-      const token = await reply.jwtSign({ sub: String(admin.id), usuario: admin.usuario });
+      const token = await reply.jwtSign({
+        sub: String(admin.id),
+        usuario: admin.usuario,
+      });
       return { token };
     },
   );

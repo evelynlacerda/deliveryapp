@@ -16,7 +16,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await (await obterPrisma()).pedido.deleteMany({ where: { codigo: { in: codigosCriados } } });
+  await (
+    await obterPrisma()
+  ).pedido.deleteMany({ where: { codigo: { in: codigosCriados } } });
   await encerrar(app);
 });
 
@@ -34,7 +36,10 @@ const entrega = {
 
 describe("entrega", () => {
   it("assim que estiver pronto: guarda rua, número, bairro e referência", async () => {
-    const res = await postPedido({ ...entrega, pontoReferencia: "Casa B, portão azul" });
+    const res = await postPedido({
+      ...entrega,
+      pontoReferencia: "Casa B, portão azul",
+    });
 
     expect(res.statusCode).toBe(201);
     expect(res.json()).toMatchObject({
@@ -50,8 +55,15 @@ describe("entrega", () => {
       total: "44.00",
     });
 
-    const consulta = await app.inject({ method: "GET", url: `/pedido/${res.json().codigo}` });
-    expect(consulta.json()).toMatchObject({ endereco: "Rua das Flores", numero: "123", bairro: "Centro" });
+    const consulta = await app.inject({
+      method: "GET",
+      url: `/pedido/${res.json().codigo}`,
+    });
+    expect(consulta.json()).toMatchObject({
+      endereco: "Rua das Flores",
+      numero: "123",
+      bairro: "Centro",
+    });
   });
 
   it("em data e horário posteriores: guarda o horário agendado", async () => {
@@ -59,7 +71,11 @@ describe("entrega", () => {
     const res = await postPedido({ ...entrega, horarioAgendado });
 
     expect(res.statusCode).toBe(201);
-    expect(res.json()).toMatchObject({ tipoEntrega: "ENTREGA", horarioAgendado, total: "44.00" });
+    expect(res.json()).toMatchObject({
+      tipoEntrega: "ENTREGA",
+      horarioAgendado,
+      total: "44.00",
+    });
   });
 
   it("a referência é opcional", async () => {
@@ -77,13 +93,18 @@ describe("entrega", () => {
     const res = await postPedido({ ...entrega, [campo]: undefined });
 
     expect(res.statusCode).toBe(400);
-    expect(res.json().erros).toEqual([expect.objectContaining({ campo, mensagem })]);
+    expect(res.json().erros).toEqual([
+      expect.objectContaining({ campo, mensagem }),
+    ]);
   });
 
   it("número e bairro só com espaços contam como não informados", async () => {
     const res = await postPedido({ ...entrega, numero: "  ", bairro: "" });
 
     expect(res.statusCode).toBe(400);
-    expect(res.json().erros.map((e: { campo: string }) => e.campo)).toEqual(["numero", "bairro"]);
+    expect(res.json().erros.map((e: { campo: string }) => e.campo)).toEqual([
+      "numero",
+      "bairro",
+    ]);
   });
 });

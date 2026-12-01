@@ -1,10 +1,7 @@
 import { Check, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type {
-  ModoSabores,
-  Sabor,
-} from "@/types/types";
+import type { ModoSabores, Sabor } from "@/types/types";
 
 interface SaboresProps {
   sabores: Sabor[];
@@ -69,8 +66,8 @@ const Sabores = ({
         <span className="section__step">2</span> Sabores
       </h2>
       <p className="section__hint">
-        Deixe misto, diga a quantidade de cada sabor ou só marque os sabores
-        que você quer.
+        Deixe misto, diga a quantidade de cada sabor ou só marque os sabores que
+        você quer.
       </p>
       <div className="option-grid option-grid--3">
         <button
@@ -107,9 +104,7 @@ const Sabores = ({
           </span>
         </button>
       </div>
-      {!modoSabores && erro && (
-        <p className="field__error mt-2">{erro}</p>
-      )}
+      {!modoSabores && erro && <p className="field__error mt-2">{erro}</p>}
 
       {modoSabores === "quantidades" && (
         <>
@@ -174,9 +169,7 @@ const Sabores = ({
                   ? `Faltam ${restante} unidades para completar ${qtd}.`
                   : `Você passou ${-restante} unidades do total de ${qtd}.`}
           </p>
-          {erro && (
-            <p className="field__error mt-1">{erro}</p>
-          )}
+          {erro && <p className="field__error mt-1">{erro}</p>}
         </>
       )}
 
@@ -219,18 +212,14 @@ const Sabores = ({
                   onClick={() => toggleFlavor(s.id)}
                 >
                   <span className="option__title">
-                    {escolhidos.includes(s.id) && (
-                      <Check className="size-4" />
-                    )}{" "}
+                    {escolhidos.includes(s.id) && <Check className="size-4" />}{" "}
                     {s.nome}
                   </span>
                 </button>
               </li>
             ))}
           </ul>
-          {erro && (
-            <p className="field__error mt-2">{erro}</p>
-          )}
+          {erro && <p className="field__error mt-2">{erro}</p>}
         </>
       )}
     </section>

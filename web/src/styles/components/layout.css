@@ -1,4 +1,3 @@
-
 .site-header {
   position: sticky;
   top: 0;
@@ -54,15 +53,15 @@
   display: contents;
 }
 
-.brand__variante[data-aparece='escuro'] {
+.brand__variante[data-aparece="escuro"] {
   display: none;
 }
 
-.dark .brand__variante[data-aparece='escuro'] {
+.dark .brand__variante[data-aparece="escuro"] {
   display: contents;
 }
 
-.dark .brand__variante[data-aparece='claro'] {
+.dark .brand__variante[data-aparece="claro"] {
   display: none;
 }
 
@@ -161,8 +160,7 @@
     transition: grid-template-columns 200ms;
   }
 
-  
-  &[data-collapsed='true'] {
+  &[data-collapsed="true"] {
     --sidebar-w: 76px;
 
     & .admin-sidebar {
@@ -218,12 +216,11 @@
     min-width: 0;
   }
 
-  
-  & .brand[data-logo='true'] {
+  & .brand[data-logo="true"] {
     justify-content: center;
   }
 
-  & .brand[data-logo='true'] .brand__image {
+  & .brand[data-logo="true"] .brand__image {
     height: 2.75rem;
   }
 
@@ -261,7 +258,7 @@
     background: var(--sidebar-accent);
   }
 
-  &[aria-current='page'] {
+  &[aria-current="page"] {
     background: var(--sidebar-accent);
     color: var(--sidebar-foreground);
     font-weight: 500;
@@ -366,7 +363,7 @@
       background: var(--muted);
     }
 
-    &[aria-current='page'] {
+    &[aria-current="page"] {
       background: var(--muted);
       color: var(--foreground);
     }

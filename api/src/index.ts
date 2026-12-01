@@ -18,7 +18,10 @@ async function iniciar() {
 }
 
 // A instância do Fastify é criada uma vez por container e reaproveitada nas próximas requisições.
-export default async function handler(req: IncomingMessage, res: ServerResponse) {
+export default async function handler(
+  req: IncomingMessage,
+  res: ServerResponse,
+) {
   try {
     pronto ??= iniciar();
     const app = await pronto;

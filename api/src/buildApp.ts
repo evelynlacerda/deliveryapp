@@ -33,7 +33,10 @@ export async function configurarApp(instancia: FastifyInstance) {
     methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });
   await app.register(rateLimit, { global: false });
-  await app.register(jwt, { secret: env.JWT_SECRET, sign: { expiresIn: "12h" } });
+  await app.register(jwt, {
+    secret: env.JWT_SECRET,
+    sign: { expiresIn: "12h" },
+  });
   // O swagger precisa ser registrado antes das rotas para enxergá-las.
   await registrarSwagger(app);
   await app.register(routes);

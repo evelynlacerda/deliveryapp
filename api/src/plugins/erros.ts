@@ -1,6 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import { hasZodFastifySchemaValidationErrors } from "fastify-type-provider-zod";
-import { ConflitoError, NaoEncontradoError, RegraDeNegocioError } from "../lib/errors.js";
+import {
+  ConflitoError,
+  NaoEncontradoError,
+  RegraDeNegocioError,
+} from "../lib/errors.js";
 
 export function registrarTratadorDeErros(app: FastifyInstance) {
   app.setErrorHandler((error, request, reply) => {
@@ -30,6 +34,8 @@ export function registrarTratadorDeErros(app: FastifyInstance) {
     }
 
     request.log.error(error);
-    return reply.status(500).send({ mensagem: "Erro interno. Tente novamente em instantes." });
+    return reply
+      .status(500)
+      .send({ mensagem: "Erro interno. Tente novamente em instantes." });
   });
 }

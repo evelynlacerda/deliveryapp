@@ -27,21 +27,21 @@ The app interface is in Brazilian Portuguese. The READMEs inside `api/`, `web/` 
 
 Since the panel is public, the app runs with `MODO_DEMO=true`:
 
-| What | Behavior |
-|---|---|
-| Business name | Fixed as "DeliveryApp" |
-| Pix key, beneficiary, bank and WhatsApp | Fixed and fictional (key `12345678900`), so nobody registers their own data. The panel warns that they are unchanged for safety. Only the Pix payment deadline is editable. |
-| Orders | All deleted once a day (cron at 03:00 UTC, midnight in Brasília) so the database doesn't fill up |
-| Other settings (prices, flavors, hours, colors, logo) | Editable by any visitor |
+| What                                                  | Behavior                                                                                                                                                                    |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Business name                                         | Fixed as "DeliveryApp"                                                                                                                                                      |
+| Pix key, beneficiary, bank and WhatsApp               | Fixed and fictional (key `12345678900`), so nobody registers their own data. The panel warns that they are unchanged for safety. Only the Pix payment deadline is editable. |
+| Orders                                                | All deleted once a day (cron at 03:00 UTC, midnight in Brasília) so the database doesn't fill up                                                                            |
+| Other settings (prices, flavors, hours, colors, logo) | Editable by any visitor                                                                                                                                                     |
 
 Do not enter real personal data. Nothing submitted should be considered private.
 
 ## Tech stack
 
-| Folder | What it is | Details |
-|---|---|---|
+| Folder                  | What it is                                                                         | Details                                      |
+| ----------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------- |
 | [`api/`](api/README.md) | REST API: Node.js 24, Fastify 5, TypeScript, Prisma 7, PostgreSQL (Neon), Zod, JWT | business rules in [`api/APP.md`](api/APP.md) |
-| [`web/`](web/README.md) | Front end: React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui | customer page and admin panel |
+| [`web/`](web/README.md) | Front end: React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui                  | customer page and admin panel                |
 
 Also: automated tests with Vitest (API and web), GitHub Actions to run the tests, and deployment on Vercel (two projects) with the database on Neon.
 
@@ -88,11 +88,11 @@ In the API, set `MODO_DEMO=false` and run `npm run db:seed` (instead of `db:seed
 
 ## Demo environment variables (API)
 
-| Variable | Purpose |
-|---|---|
-| `MODO_DEMO` | `true` (default) locks name, Pix, beneficiary, bank and WhatsApp. `false` unlocks them. |
-| `CRON_SECRET` | Secret (at least 16 characters) that Vercel Cron sends when calling `GET /cron/limpar-pedidos`. Without it, the daily cleanup is disabled. |
-| `ADMIN_USER`, `ADMIN_PASSWORD` | Login created by the seed. In the demo: `admin123` / `123deliveryapp!`. |
+| Variable                       | Purpose                                                                                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `MODO_DEMO`                    | `true` (default) locks name, Pix, beneficiary, bank and WhatsApp. `false` unlocks them.                                                    |
+| `CRON_SECRET`                  | Secret (at least 16 characters) that Vercel Cron sends when calling `GET /cron/limpar-pedidos`. Without it, the daily cleanup is disabled. |
+| `ADMIN_USER`, `ADMIN_PASSWORD` | Login created by the seed. In the demo: `admin123` / `123deliveryapp!`.                                                                    |
 
 The full list is in [`api/README.md`](api/README.md).
 

@@ -1,14 +1,25 @@
 import { z } from "zod";
-import { FormaPagamento, StatusPedido, TipoEntrega } from "../generated/prisma/enums.js";
+import {
+  FormaPagamento,
+  StatusPedido,
+  TipoEntrega,
+} from "../generated/prisma/enums.js";
 import type { PedidoComItens } from "../services/pedidos.js";
-import { PASSO_QUANTIDADE, paraCentavos, QUANTIDADE_MAXIMA, QUANTIDADE_MINIMA } from "../services/preco.js";
+import {
+  PASSO_QUANTIDADE,
+  paraCentavos,
+  QUANTIDADE_MAXIMA,
+  QUANTIDADE_MINIMA,
+} from "../services/preco.js";
 
 const CELULAR = /^[1-9][1-9]9\d{8}$/;
 
 /** Só dígitos; remove o DDI 55 quando o número veio completo (55 + DDD + 9 dígitos). */
 export function normalizarTelefone(valor: string) {
   const digitos = valor.replace(/\D/g, "");
-  return digitos.length === 13 && digitos.startsWith("55") ? digitos.slice(2) : digitos;
+  return digitos.length === 13 && digitos.startsWith("55")
+    ? digitos.slice(2)
+    : digitos;
 }
 
 export const SABOR_MISTO = "Misto";
@@ -22,7 +33,11 @@ const itemSaborSchema = z.object({
 
 const itemBebidaSchema = z.object({
   bebidaId: z.number().int().positive(),
-  quantidade: z.number().int().min(1).max(50, "Máximo de 50 unidades por bebida."),
+  quantidade: z
+    .number()
+    .int()
+    .min(1)
+    .max(50, "Máximo de 50 unidades por bebida."),
 });
 
 // Texto aparado; vazio vira undefined. O limite de tamanho tem mensagem própria.
@@ -42,13 +57,23 @@ export const criarPedidoSchema = z
     telefone: z
       .string()
       .transform(normalizarTelefone)
-      .pipe(z.string().regex(CELULAR, "Informe um celular com DDD + 9 (ex.: (44) 91234-5678). Não inclua o +55 do Brasil.")),
+      .pipe(
+        z
+          .string()
+          .regex(
+            CELULAR,
+            "Informe um celular com DDD + 9 (ex.: (44) 91234-5678). Não inclua o +55 do Brasil.",
+          ),
+      ),
     quantidade: z
       .number()
       .int()
       .min(QUANTIDADE_MINIMA)
       .max(QUANTIDADE_MAXIMA)
-      .multipleOf(PASSO_QUANTIDADE, `A quantidade deve ser múltipla de ${PASSO_QUANTIDADE}.`),
+      .multipleOf(
+        PASSO_QUANTIDADE,
+        `A quantidade deve ser múltipla de ${PASSO_QUANTIDADE}.`,
+      ),
     sabores: z.array(itemSaborSchema).max(50).default([]),
     tipoEntrega: z.enum(TipoEntrega),
     // Entrega: rua/avenida, número e bairro são obrigatórios (validados no superRefine). Vazio = não informado.
@@ -79,26 +104,53 @@ export const criarPedidoSchema = z
     formaPagamento: z.enum(FormaPagamento),
     // Só vale com pagamento em dinheiro. trocoPara = valor da nota (em reais), ex.: 100.
     precisaTroco: z.boolean().default(false),
-    trocoPara: z.number().positive("Informe um valor de troco válido.").max(100000).optional(),
+    trocoPara: z
+      .number()
+      .positive("Informe um valor de troco válido.")
+      .max(100000)
+      .optional(),
   })
   .superRefine((pedido, ctx) => {
-    if (pedido.formaPagamento === FormaPagamento.DINHEIRO && pedido.precisaTroco && !pedido.trocoPara) {
-      ctx.addIssue({ code: "custom", path: ["trocoPara"], message: "Informe para quanto você precisa de troco." });
+    if (
+      pedido.formaPagamento === FormaPagamento.DINHEIRO &&
+      pedido.precisaTroco &&
+      !pedido.trocoPara
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["trocoPara"],
+        message: "Informe para quanto você precisa de troco.",
+      });
     }
 
     if (pedido.tipoEntrega === TipoEntrega.ENTREGA) {
       if (!pedido.endereco || pedido.endereco.length < 5) {
-        ctx.addIssue({ code: "custom", path: ["endereco"], message: "Informe o endereço de entrega." });
+        ctx.addIssue({
+          code: "custom",
+          path: ["endereco"],
+          message: "Informe o endereço de entrega.",
+        });
       }
       if (!pedido.numero) {
-        ctx.addIssue({ code: "custom", path: ["numero"], message: "Informe o número da residência." });
+        ctx.addIssue({
+          code: "custom",
+          path: ["numero"],
+          message: "Informe o número da residência.",
+        });
       }
       if (!pedido.bairro) {
-        ctx.addIssue({ code: "custom", path: ["bairro"], message: "Informe o bairro." });
+        ctx.addIssue({
+          code: "custom",
+          path: ["bairro"],
+          message: "Informe o bairro.",
+        });
       }
     }
 
-    if (pedido.horarioAgendado && pedido.horarioAgendado.getTime() <= Date.now()) {
+    if (
+      pedido.horarioAgendado &&
+      pedido.horarioAgendado.getTime() <= Date.now()
+    ) {
       ctx.addIssue({
         code: "custom",
         path: ["horarioAgendado"],
@@ -109,17 +161,27 @@ export const criarPedidoSchema = z
     if (pedido.bebidas) {
       const ids = pedido.bebidas.map((b) => b.bebidaId);
       if (new Set(ids).size !== ids.length) {
-        ctx.addIssue({ code: "custom", path: ["bebidas"], message: "Bebida repetida no pedido." });
+        ctx.addIssue({
+          code: "custom",
+          path: ["bebidas"],
+          message: "Bebida repetida no pedido.",
+        });
       }
     }
 
     if (pedido.sabores.length > 0) {
       const ids = pedido.sabores.map((s) => s.saborId);
       if (new Set(ids).size !== ids.length) {
-        ctx.addIssue({ code: "custom", path: ["sabores"], message: "Sabor repetido no pedido." });
+        ctx.addIssue({
+          code: "custom",
+          path: ["sabores"],
+          message: "Sabor repetido no pedido.",
+        });
       }
 
-      const comQuantidade = pedido.sabores.filter((s) => s.quantidade !== undefined).length;
+      const comQuantidade = pedido.sabores.filter(
+        (s) => s.quantidade !== undefined,
+      ).length;
 
       if (comQuantidade > 0 && comQuantidade < pedido.sabores.length) {
         ctx.addIssue({
@@ -128,7 +190,10 @@ export const criarPedidoSchema = z
           message: "Informe a quantidade de todos os sabores ou de nenhum.",
         });
       } else if (comQuantidade > 0) {
-        const soma = pedido.sabores.reduce((acc, s) => acc + (s.quantidade ?? 0), 0);
+        const soma = pedido.sabores.reduce(
+          (acc, s) => acc + (s.quantidade ?? 0),
+          0,
+        );
         if (soma !== pedido.quantidade) {
           ctx.addIssue({
             code: "custom",
@@ -158,7 +223,9 @@ export const pedidoRespostaSchema = z.object({
   tempoPreparoMin: z.number().nullable(),
   previsaoEm: z.string().nullable(),
   formaPagamento: z.enum(FormaPagamento),
-  troco: z.object({ precisa: z.boolean(), para: z.string().nullable() }).nullable(),
+  troco: z
+    .object({ precisa: z.boolean(), para: z.string().nullable() })
+    .nullable(),
   instrucaoPix: z
     .object({
       imediato: z.boolean(),
@@ -173,18 +240,29 @@ export const pedidoRespostaSchema = z.object({
   // Bebidas pedidas (o valor já está no total). Vazio = sem bebida.
   // valorUnitario * quantidade = valor.
   bebidas: z.array(
-    z.object({ nome: z.string(), quantidade: z.number(), valorUnitario: z.string(), valor: z.string() }),
+    z.object({
+      nome: z.string(),
+      quantidade: z.number(),
+      valorUnitario: z.string(),
+      valor: z.string(),
+    }),
   ),
   // Soma das bebidas (já incluída no total).
   totalBebidas: z.string(),
   criadoEm: z.string(),
-  itens: z.array(z.object({ sabor: z.string(), quantidade: z.number().nullable() })),
+  itens: z.array(
+    z.object({ sabor: z.string(), quantidade: z.number().nullable() }),
+  ),
 });
 
-export const pedidoAdminRespostaSchema = pedidoRespostaSchema.extend({ telefone: z.string() });
+export const pedidoAdminRespostaSchema = pedidoRespostaSchema.extend({
+  telefone: z.string(),
+});
 
 // O telefone fica de fora da visão pública: quem tem o código vê o pedido, mas não o contato.
-export function paraResposta(p: PedidoComItens): z.infer<typeof pedidoRespostaSchema> {
+export function paraResposta(
+  p: PedidoComItens,
+): z.infer<typeof pedidoRespostaSchema> {
   return {
     codigo: p.codigo,
     status: p.status,
@@ -220,14 +298,24 @@ export function paraResposta(p: PedidoComItens): z.infer<typeof pedidoRespostaSc
       nome: b.nome,
       quantidade: b.quantidade,
       valorUnitario: b.valorUnitario.toFixed(2),
-      valor: (paraCentavos(b.valorUnitario) * b.quantidade / 100).toFixed(2),
+      valor: ((paraCentavos(b.valorUnitario) * b.quantidade) / 100).toFixed(2),
     })),
-    totalBebidas: (p.bebidas.reduce((soma, b) => soma + paraCentavos(b.valorUnitario) * b.quantidade, 0) / 100).toFixed(2),
+    totalBebidas: (
+      p.bebidas.reduce(
+        (soma, b) => soma + paraCentavos(b.valorUnitario) * b.quantidade,
+        0,
+      ) / 100
+    ).toFixed(2),
     criadoEm: p.criadoEm.toISOString(),
-    itens: p.itens.map((i) => ({ sabor: i.sabor?.nome ?? SABOR_MISTO, quantidade: i.quantidade })),
+    itens: p.itens.map((i) => ({
+      sabor: i.sabor?.nome ?? SABOR_MISTO,
+      quantidade: i.quantidade,
+    })),
   };
 }
 
-export function paraRespostaAdmin(p: PedidoComItens): z.infer<typeof pedidoAdminRespostaSchema> {
+export function paraRespostaAdmin(
+  p: PedidoComItens,
+): z.infer<typeof pedidoAdminRespostaSchema> {
   return { ...paraResposta(p), telefone: p.telefone };
 }

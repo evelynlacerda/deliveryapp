@@ -1,30 +1,29 @@
-
 .status-badge {
   border: 0;
 
-  &[data-status='AGUARDANDO'],
-  &[data-status='AGUARDANDO_PAGAMENTO'] {
+  &[data-status="AGUARDANDO"],
+  &[data-status="AGUARDANDO_PAGAMENTO"] {
     background: var(--accent);
     color: var(--accent-foreground);
   }
 
-  &[data-status='PAGAMENTO_APROVADO'] {
+  &[data-status="PAGAMENTO_APROVADO"] {
     background: color-mix(in srgb, var(--accent) 40%, transparent);
     color: var(--foreground);
   }
 
-  &[data-status='EM_PRODUCAO'] {
+  &[data-status="EM_PRODUCAO"] {
     background: var(--foreground);
     color: var(--background);
   }
 
-  &[data-status='EM_ROTA_ENTREGA'],
-  &[data-status='PRONTO_RETIRADA'] {
+  &[data-status="EM_ROTA_ENTREGA"],
+  &[data-status="PRONTO_RETIRADA"] {
     background: var(--muted-foreground);
     color: var(--background);
   }
 
-  &[data-status='FINALIZADO'] {
+  &[data-status="FINALIZADO"] {
     background: var(--muted);
     color: var(--foreground);
   }

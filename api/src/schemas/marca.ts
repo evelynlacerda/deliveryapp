@@ -21,8 +21,12 @@ function criarCoresSchema<C extends z.ZodType<string>>(cor: C) {
   const paletaAdmin = paleta.extend({ barraLateral: cor.optional() });
 
   return z.object({
-    publico: z.object({ claro: paleta.optional(), escuro: paleta.optional() }).optional(),
-    admin: z.object({ claro: paletaAdmin.optional(), escuro: paletaAdmin.optional() }).optional(),
+    publico: z
+      .object({ claro: paleta.optional(), escuro: paleta.optional() })
+      .optional(),
+    admin: z
+      .object({ claro: paletaAdmin.optional(), escuro: paletaAdmin.optional() })
+      .optional(),
   });
 }
 
@@ -45,7 +49,11 @@ export const marcaRespostaSchema = z.object({
 });
 
 export const atualizarMarcaSchema = z.object({
-  nome: z.string().trim().min(2, "O nome deve ter ao menos 2 caracteres.").max(60, "O nome deve ter no máximo 60 caracteres."),
+  nome: z
+    .string()
+    .trim()
+    .min(2, "O nome deve ter ao menos 2 caracteres.")
+    .max(60, "O nome deve ter no máximo 60 caracteres."),
   cores: coresSchema.nullable(),
 });
 

@@ -26,11 +26,23 @@ export type DadosFuncionamento = {
   enderecoRetirada?: string | null;
 };
 
-const formatadorDiaSemana = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", weekday: "short" });
-const NUMERO_DO_DIA: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+const formatadorDiaSemana = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Sao_Paulo",
+  weekday: "short",
+});
+const NUMERO_DO_DIA: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
 
 /** Dia da semana no horário de Brasília (0 = domingo ... 6 = sábado). */
-export const diaDaSemanaEmBrasilia = (data: Date) => NUMERO_DO_DIA[formatadorDiaSemana.format(data)]!;
+export const diaDaSemanaEmBrasilia = (data: Date) =>
+  NUMERO_DO_DIA[formatadorDiaSemana.format(data)]!;
 
 const ABREVIACOES = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
@@ -47,9 +59,13 @@ export function textoDias(dias: number[]): string | null {
     else grupos.push([d]);
   }
   const partes = grupos.flatMap((g) =>
-    g.length >= 3 ? [`${ABREVIACOES[g[0]!]} a ${ABREVIACOES[g[g.length - 1]!]}`] : g.map((d) => ABREVIACOES[d]!),
+    g.length >= 3
+      ? [`${ABREVIACOES[g[0]!]} a ${ABREVIACOES[g[g.length - 1]!]}`]
+      : g.map((d) => ABREVIACOES[d]!),
   );
-  return partes.length === 1 ? partes[0]! : `${partes.slice(0, -1).join(", ")} e ${partes[partes.length - 1]}`;
+  return partes.length === 1
+    ? partes[0]!
+    : `${partes.slice(0, -1).join(", ")} e ${partes[partes.length - 1]}`;
 }
 
 export const paraMinutos = (hhmm: string) => {
@@ -67,7 +83,8 @@ const formatadorHora = new Intl.DateTimeFormat("en-GB", {
 /** Minutos desde a meia-noite, no horário de Brasília. */
 export function minutosNoDiaEmBrasilia(data: Date): number {
   const partes = formatadorHora.formatToParts(data);
-  const valor = (tipo: string) => Number(partes.find((p) => p.type === tipo)?.value ?? 0);
+  const valor = (tipo: string) =>
+    Number(partes.find((p) => p.type === tipo)?.value ?? 0);
   return valor("hour") * 60 + valor("minute");
 }
 
@@ -76,17 +93,22 @@ export function minutosNoDiaEmBrasilia(data: Date): number {
  * Sem horário definido, vale o dia todo. O fechamento é exclusivo (às 18:00 em ponto já fechou).
  * Num atendimento que passa da meia-noite, a madrugada pertence ao dia em que o atendimento começou.
  */
-export function dentroDoHorario(config: DadosFuncionamento, data: Date): boolean {
+export function dentroDoHorario(
+  config: DadosFuncionamento,
+  data: Date,
+): boolean {
   const dias = config.diasAtendimento;
   const dia = diaDaSemanaEmBrasilia(data);
 
-  if (!config.horarioAbertura || !config.horarioFechamento) return dias.includes(dia);
+  if (!config.horarioAbertura || !config.horarioFechamento)
+    return dias.includes(dia);
 
   const abertura = paraMinutos(config.horarioAbertura);
   const fechamento = paraMinutos(config.horarioFechamento);
   const agora = minutosNoDiaEmBrasilia(data);
 
-  if (abertura < fechamento) return dias.includes(dia) && agora >= abertura && agora < fechamento;
+  if (abertura < fechamento)
+    return dias.includes(dia) && agora >= abertura && agora < fechamento;
 
   if (agora >= abertura) return dias.includes(dia);
   if (agora < fechamento) return dias.includes((dia + 6) % 7);
@@ -94,8 +116,10 @@ export function dentroDoHorario(config: DadosFuncionamento, data: Date): boolean
 }
 
 /** A entrega só fica desligada no dia marcado; em qualquer outro dia está disponível. */
-export const entregaDisponivelNoDia = (config: DadosFuncionamento, data: Date) =>
-  config.entregaSuspensaEm !== diaEmBrasilia(data);
+export const entregaDisponivelNoDia = (
+  config: DadosFuncionamento,
+  data: Date,
+) => config.entregaSuspensaEm !== diaEmBrasilia(data);
 
 export function situacao(config: DadosFuncionamento, agora: Date) {
   const motivoFechado: MotivoFechado | null = config.estabelecimentoFechado
@@ -118,8 +142,12 @@ export function situacao(config: DadosFuncionamento, agora: Date) {
 
 const textoHorario = (config: DadosFuncionamento) => {
   const horario =
-    config.horarioAbertura && config.horarioFechamento ? `${config.horarioAbertura} às ${config.horarioFechamento}` : null;
-  return [horario, textoDias(config.diasAtendimento)].filter(Boolean).join(", ");
+    config.horarioAbertura && config.horarioFechamento
+      ? `${config.horarioAbertura} às ${config.horarioFechamento}`
+      : null;
+  return [horario, textoDias(config.diasAtendimento)]
+    .filter(Boolean)
+    .join(", ");
 };
 
 /** Lança RegraDeNegocioError (400) se o pedido não puder ser feito agora. */
@@ -129,7 +157,9 @@ export function validarPedidoNoFuncionamento(
   agora: Date,
 ) {
   if (config.estabelecimentoFechado) {
-    throw new RegraDeNegocioError("Estamos fechados no momento e não estamos aceitando pedidos. Tente novamente mais tarde.");
+    throw new RegraDeNegocioError(
+      "Estamos fechados no momento e não estamos aceitando pedidos. Tente novamente mais tarde.",
+    );
   }
 
   const { horarioAgendado, tipoEntrega } = pedido;
@@ -141,7 +171,9 @@ export function validarPedidoNoFuncionamento(
   }
 
   if (horarioAgendado && !dentroDoHorario(config, horarioAgendado)) {
-    throw new RegraDeNegocioError(`O horário escolhido está fora do atendimento (${textoHorario(config)}).`);
+    throw new RegraDeNegocioError(
+      `O horário escolhido está fora do atendimento (${textoHorario(config)}).`,
+    );
   }
 
   if (tipoEntrega === TipoEntrega.ENTREGA) {
@@ -173,7 +205,9 @@ export async function atualizarFuncionamento(dados: {
       horarioAbertura: dados.horarioAbertura,
       horarioFechamento: dados.horarioFechamento,
       ...(dados.diasAtendimento && {
-        diasAtendimento: { set: [...new Set(dados.diasAtendimento)].sort((a, b) => a - b) },
+        diasAtendimento: {
+          set: [...new Set(dados.diasAtendimento)].sort((a, b) => a - b),
+        },
       }),
       estabelecimentoFechado: dados.estabelecimentoFechado,
       entregaSuspensaEm: dados.entregaHoje ? null : diaEmBrasilia(new Date()),
@@ -183,6 +217,9 @@ export async function atualizarFuncionamento(dados: {
 }
 
 export async function atualizarEnderecoRetirada(endereco: string | null) {
-  await prisma.configuracao.update({ where: { id: 1 }, data: { enderecoRetirada: endereco } });
+  await prisma.configuracao.update({
+    where: { id: 1 },
+    data: { enderecoRetirada: endereco },
+  });
   return obterFuncionamento();
 }

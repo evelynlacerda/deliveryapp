@@ -6,12 +6,12 @@ export function Switch({
   onChange,
   label,
 }: {
-  id: string
-  checked: boolean
-  disabled?: boolean
-  onChange: (valor: boolean) => void
+  id: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (valor: boolean) => void;
   /** Nome acessível, quando não há um <label htmlFor> apontando para a chave. */
-  label?: string
+  label?: string;
 }) {
   return (
     <button
@@ -26,5 +26,5 @@ export function Switch({
     >
       <span className="switch__thumb" />
     </button>
-  )
+  );
 }

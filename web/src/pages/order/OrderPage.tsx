@@ -1,13 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Clock,
-  Info,
-  MapPinCheck,
-  Search,
-  Store,
-  Truck,
-} from "lucide-react";
+import { Clock, Info, MapPinCheck, Search, Store, Truck } from "lucide-react";
 import { AvisoEntrega } from "@/components/aviso-entrega";
 import { ErrorState, LoadingState } from "@/components/state-views";
 import { SiteHeader } from "@/components/site-header";
@@ -24,10 +17,7 @@ import { Input } from "@/components/ui/input";
 import { useFetch } from "@/hooks/use-fetch";
 import { ApiError, api } from "@/lib/api";
 import { textoHorario } from "@/lib/funcionamento";
-import {
-  formatPhone,
-  normalizarTelefone,
-} from "@/lib/format";
+import { formatPhone, normalizarTelefone } from "@/lib/format";
 import { calcularPreco, quantidadeValida } from "@/lib/preco";
 import { validarPedido, valorTroco } from "@/lib/validar-pedido";
 import Quantidade from "./components/quantidade";
@@ -81,7 +71,8 @@ function TrackOrder() {
 }
 
 function OrderForm({ catalogo }: { catalogo: Catalogo }) {
-  const { sabores, bebidas, valores, tempo, taxas, pix, funcionamento } = catalogo;
+  const { sabores, bebidas, valores, tempo, taxas, pix, funcionamento } =
+    catalogo;
   const navigate = useNavigate();
 
   // Nada vem pré-selecionado: o cliente escolhe cada opção (null = ainda não escolheu).
@@ -136,13 +127,17 @@ function OrderForm({ catalogo }: { catalogo: Catalogo }) {
   );
   const valorBebida =
     bebidasEscolhidas.reduce(
-      (soma, b) => soma + Math.round(parseFloat(b.preco) * 100) * bebidasQtd[b.id],
+      (soma, b) =>
+        soma + Math.round(parseFloat(b.preco) * 100) * bebidasQtd[b.id],
       0,
     ) / 100;
   const preco = useMemo(() => {
     if (!qtdOk || !tipo) return null;
     const base = calcularPreco(qtd, tipo, valores, taxas);
-    return { ...base, total: Math.round((base.total + valorBebida) * 100) / 100 };
+    return {
+      ...base,
+      total: Math.round((base.total + valorBebida) * 100) / 100,
+    };
   }, [qtd, qtdOk, tipo, valores, taxas, valorBebida]);
   const faltaParaGratis = taxas.entregaGratisAPartirDe - (qtdOk ? qtd : 0);
 
@@ -271,7 +266,11 @@ function OrderForm({ catalogo }: { catalogo: Catalogo }) {
       if (err instanceof ApiError && err.erros.length) {
         const mapped: Erros = {};
         for (const item of err.erros)
-          mapped[item.campo.split(".")[0] === "bebidas" ? "bebida" : item.campo.split(".")[0]] ??= item.mensagem;
+          mapped[
+            item.campo.split(".")[0] === "bebidas"
+              ? "bebida"
+              : item.campo.split(".")[0]
+          ] ??= item.mensagem;
         setErros(mapped);
       }
       setErroGeral(
@@ -396,7 +395,11 @@ function OrderForm({ catalogo }: { catalogo: Catalogo }) {
         subtotal={subtotal}
         preco={preco}
         faltaParaGratis={faltaParaGratis}
-        bebidas={unidadesBebida > 0 ? { unidades: unidadesBebida, valor: valorBebida } : null}
+        bebidas={
+          unidadesBebida > 0
+            ? { unidades: unidadesBebida, valor: valorBebida }
+            : null
+        }
         erroGeral={erroGeral}
         enviando={enviando}
       />

@@ -3,12 +3,7 @@ import { Label } from "@/components/ui/label";
 import { formatDateTime, paymentLabels } from "@/lib/format";
 import { previaPrazoPix, textoPrazoPix } from "@/lib/prazo-pix";
 import { cn } from "@/lib/utils";
-import type {
-  Erros,
-  FormaPagamento,
-  Pix,
-  Quando,
-} from "@/types/types";
+import type { Erros, FormaPagamento, Pix, Quando } from "@/types/types";
 
 const paymentDescriptions: Record<FormaPagamento, string> = {
   DINHEIRO: "Pague na entrega ou na retirada.",
@@ -136,8 +131,8 @@ const Pagamento = ({
       {pagamento === "PIX" && (
         <div className="alert alert--info mt-3 grid gap-1">
           <p>
-            Depois de enviar o pedido você verá a chave Pix para copiar, o
-            valor e o botão para enviar o comprovante por WhatsApp.
+            Depois de enviar o pedido você verá a chave Pix para copiar, o valor
+            e o botão para enviar o comprovante por WhatsApp.
           </p>
           <p className="font-medium">
             {textoPrazoPix(

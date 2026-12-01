@@ -6,9 +6,16 @@ const preco = z
   .number()
   .gt(0, "O preço deve ser maior que zero.")
   .max(1000, "O preço deve ser de no máximo R$ 1.000,00.")
-  .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, "Use no máximo 2 casas decimais.");
+  .refine(
+    (v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6,
+    "Use no máximo 2 casas decimais.",
+  );
 
-const nome = z.string().trim().min(2, "O nome deve ter ao menos 2 caracteres.").max(80, "O nome deve ter no máximo 80 caracteres.");
+const nome = z
+  .string()
+  .trim()
+  .min(2, "O nome deve ter ao menos 2 caracteres.")
+  .max(80, "O nome deve ter no máximo 80 caracteres.");
 
 export const bebidaRespostaSchema = z.object({
   id: z.number(),
@@ -30,10 +37,18 @@ export const vendaBebidasRespostaSchema = z.object({ vendaAtiva: z.boolean() });
 export const criarBebidaSchema = z.object({ nome, preco });
 
 export const atualizarBebidaSchema = z
-  .object({ nome: nome.optional(), preco: preco.optional(), ativo: z.boolean().optional() })
-  .refine((b) => b.nome !== undefined || b.preco !== undefined || b.ativo !== undefined, {
-    message: "Informe ao menos um campo para alterar.",
-  });
+  .object({
+    nome: nome.optional(),
+    preco: preco.optional(),
+    ativo: z.boolean().optional(),
+  })
+  .refine(
+    (b) =>
+      b.nome !== undefined || b.preco !== undefined || b.ativo !== undefined,
+    {
+      message: "Informe ao menos um campo para alterar.",
+    },
+  );
 
 export const atualizarVendaBebidasSchema = z.object({ ativa: z.boolean() });
 
@@ -43,4 +58,6 @@ export const enviarFotoSchema = z.object({
   dados: z.string().min(1).max(600_000),
 });
 
-export const idBebidaSchema = z.object({ id: z.coerce.number().int().positive() });
+export const idBebidaSchema = z.object({
+  id: z.coerce.number().int().positive(),
+});

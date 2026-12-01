@@ -24,11 +24,11 @@
   border-radius: var(--radius);
   background: var(--card);
 
-  &[data-active='false'] {
+  &[data-active="false"] {
     background: color-mix(in srgb, var(--muted) 50%, transparent);
   }
 
-  &[data-active='false'] .drink__photo img {
+  &[data-active="false"] .drink__photo img {
     opacity: 0.55;
   }
 }
@@ -60,7 +60,7 @@
   width: 8rem;
   height: 8rem;
 
-  &[data-vazio='true'] {
+  &[data-vazio="true"] {
     border-style: dashed;
   }
 }
@@ -196,7 +196,7 @@
   margin-left: auto;
 }
 
-.drink-option[data-active='true'] {
+.drink-option[data-active="true"] {
   border-color: var(--primary);
 }
 

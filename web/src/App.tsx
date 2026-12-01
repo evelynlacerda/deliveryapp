@@ -1,19 +1,19 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { AuthProvider } from '@/context/auth'
-import { BrandProvider } from '@/context/brand'
-import AdminLayout from '@/pages/admin/AdminLayout'
-import DashboardPage from '@/pages/admin/DashboardPage'
-import DrinksPage from '@/pages/admin/DrinksPage'
-import FlavorsPage from '@/pages/admin/FlavorsPage'
-import FuncionamentoPage from '@/pages/admin/FuncionamentoPage'
-import LoginPage from '@/pages/admin/LoginPage'
-import OrderDetailPage from '@/pages/admin/OrderDetailPage'
-import PixPage from '@/pages/admin/PixPage'
-import PricingPage from '@/pages/admin/PricingPage'
-import SettingsPage from '@/pages/admin/SettingsPage'
-import NotFoundPage from '@/pages/NotFoundPage'
-import OrderPage from '@/pages/order/OrderPage'
-import TrackingPage from '@/pages/order/TrackingPage'
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "@/context/auth";
+import { BrandProvider } from "@/context/brand";
+import AdminLayout from "@/pages/admin/AdminLayout";
+import DashboardPage from "@/pages/admin/DashboardPage";
+import DrinksPage from "@/pages/admin/DrinksPage";
+import FlavorsPage from "@/pages/admin/FlavorsPage";
+import FuncionamentoPage from "@/pages/admin/FuncionamentoPage";
+import LoginPage from "@/pages/admin/LoginPage";
+import OrderDetailPage from "@/pages/admin/OrderDetailPage";
+import PixPage from "@/pages/admin/PixPage";
+import PricingPage from "@/pages/admin/PricingPage";
+import SettingsPage from "@/pages/admin/SettingsPage";
+import NotFoundPage from "@/pages/NotFoundPage";
+import OrderPage from "@/pages/order/OrderPage";
+import TrackingPage from "@/pages/order/TrackingPage";
 
 export default function App() {
   return (
@@ -43,5 +43,5 @@ export default function App() {
         </AuthProvider>
       </BrandProvider>
     </BrowserRouter>
-  )
+  );
 }

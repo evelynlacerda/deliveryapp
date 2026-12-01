@@ -1,8 +1,16 @@
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { StatusPedido } from "../../generated/prisma/enums.js";
-import { paraRespostaAdmin, pedidoAdminRespostaSchema } from "../../schemas/pedido.js";
-import { atualizarStatusPedido, definirTempoPreparoPedido, excluirPedido, listarPedidos } from "../../services/pedidos.js";
+import {
+  paraRespostaAdmin,
+  pedidoAdminRespostaSchema,
+} from "../../schemas/pedido.js";
+import {
+  atualizarStatusPedido,
+  definirTempoPreparoPedido,
+  excluirPedido,
+  listarPedidos,
+} from "../../services/pedidos.js";
 
 export const adminPedidosRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get(
@@ -27,13 +35,21 @@ export const adminPedidosRoutes: FastifyPluginAsyncZod = async (app) => {
     "/pedido/:codigo/status",
     {
       schema: {
-        params: z.object({ codigo: z.string().length(8).transform((v) => v.toUpperCase()) }),
+        params: z.object({
+          codigo: z
+            .string()
+            .length(8)
+            .transform((v) => v.toUpperCase()),
+        }),
         body: z.object({ status: z.enum(StatusPedido) }),
         response: { 200: pedidoAdminRespostaSchema },
       },
     },
     async (request) => {
-      const pedido = await atualizarStatusPedido(request.params.codigo, request.body.status);
+      const pedido = await atualizarStatusPedido(
+        request.params.codigo,
+        request.body.status,
+      );
       return paraRespostaAdmin(pedido);
     },
   );
@@ -42,20 +58,37 @@ export const adminPedidosRoutes: FastifyPluginAsyncZod = async (app) => {
     "/pedido/:codigo/tempo-preparo",
     {
       schema: {
-        params: z.object({ codigo: z.string().length(8).transform((v) => v.toUpperCase()) }),
+        params: z.object({
+          codigo: z
+            .string()
+            .length(8)
+            .transform((v) => v.toUpperCase()),
+        }),
         body: z.object({ minutos: z.number().int().min(1).max(1440) }),
         response: { 200: pedidoAdminRespostaSchema },
       },
     },
     async (request) => {
-      const pedido = await definirTempoPreparoPedido(request.params.codigo, request.body.minutos);
+      const pedido = await definirTempoPreparoPedido(
+        request.params.codigo,
+        request.body.minutos,
+      );
       return paraRespostaAdmin(pedido);
     },
   );
   // Exclusão definitiva (os itens do pedido vão junto). Não há como desfazer.
   app.delete(
     "/pedido/:codigo",
-    { schema: { params: z.object({ codigo: z.string().length(8).transform((v) => v.toUpperCase()) }) } },
+    {
+      schema: {
+        params: z.object({
+          codigo: z
+            .string()
+            .length(8)
+            .transform((v) => v.toUpperCase()),
+        }),
+      },
+    },
     async (request, reply) => {
       await excluirPedido(request.params.codigo);
       return reply.status(204).send();

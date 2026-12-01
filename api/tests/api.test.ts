@@ -38,12 +38,19 @@ describe("status do servidor", () => {
 
 describe("criação de pedido", () => {
   it("30 unidades para retirada: R$ 29,00, sem frete", async () => {
-    const horarioAgendado = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
+    const horarioAgendado = new Date(
+      Date.now() + 2 * 60 * 60 * 1000,
+    ).toISOString();
 
     const res = await app.inject({
       method: "POST",
       url: "/pedido",
-      payload: { ...dadosCliente, quantidade: 30, tipoEntrega: "RETIRADA", horarioAgendado },
+      payload: {
+        ...dadosCliente,
+        quantidade: 30,
+        tipoEntrega: "RETIRADA",
+        horarioAgendado,
+      },
     });
 
     expect(res.statusCode).toBe(201);
@@ -52,7 +59,10 @@ describe("criação de pedido", () => {
 
     expect(pedido.codigo).toMatch(CODIGO);
     expect(pedido.status).toBe("AGUARDANDO_PAGAMENTO");
-    expect(pedido.instrucaoPix).toMatchObject({ imediato: true, pagarAte: null });
+    expect(pedido.instrucaoPix).toMatchObject({
+      imediato: true,
+      pagarAte: null,
+    });
     expect(pedido.tipoEntrega).toBe("RETIRADA");
     expect(pedido.quantidadeTotal).toBe(30);
     expect(pedido.subtotal).toBe("29.00");
@@ -69,7 +79,9 @@ describe("criação de pedido", () => {
         ...dadosCliente,
         quantidade: 50,
         tipoEntrega: "ENTREGA",
-        endereco: "Rua das Flores", numero: "123", bairro: "Centro",
+        endereco: "Rua das Flores",
+        numero: "123",
+        bairro: "Centro",
       },
     });
 

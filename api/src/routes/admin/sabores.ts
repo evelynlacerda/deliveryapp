@@ -5,7 +5,11 @@ import {
   criarSaborSchema,
   saborAdminRespostaSchema,
 } from "../../schemas/catalogo.js";
-import { atualizarSabor, criarSabor, listarTodosSabores } from "../../services/catalogo.js";
+import {
+  atualizarSabor,
+  criarSabor,
+  listarTodosSabores,
+} from "../../services/catalogo.js";
 
 export const adminSaboresRoutes: FastifyPluginAsyncZod = async (app) => {
   // Lista também os sabores desativados (a rota pública GET /sabores só mostra os ativos).
@@ -17,7 +21,12 @@ export const adminSaboresRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.post(
     "/sabores",
-    { schema: { body: criarSaborSchema, response: { 201: saborAdminRespostaSchema } } },
+    {
+      schema: {
+        body: criarSaborSchema,
+        response: { 201: saborAdminRespostaSchema },
+      },
+    },
     async (request, reply) => {
       const sabor = await criarSabor(request.body.nome);
       return reply.status(201).send(sabor);

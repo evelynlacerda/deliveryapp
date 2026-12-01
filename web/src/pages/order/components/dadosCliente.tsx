@@ -62,9 +62,7 @@ const DadosCliente = ({
             placeholder="(11) 99999-9999"
             aria-invalid={!!erros.telefone}
           />
-          {erros.telefone && (
-            <p className="field__error">{erros.telefone}</p>
-          )}
+          {erros.telefone && <p className="field__error">{erros.telefone}</p>}
         </div>
       </div>
     </section>

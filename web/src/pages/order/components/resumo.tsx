@@ -2,11 +2,7 @@ import { Clock, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 import type { calcularPreco } from "@/lib/preco";
-import type {
-  ModoSabores,
-  TempoPreparo,
-  TipoEntrega,
-} from "@/types/types";
+import type { ModoSabores, TempoPreparo, TipoEntrega } from "@/types/types";
 
 interface ResumoProps {
   tempo: TempoPreparo;
@@ -59,9 +55,7 @@ const Resumo = ({
         </div>
         {bebidas && (
           <div className="summary__row">
-            <dt>
-              Bebidas ({bebidas.unidades})
-            </dt>
+            <dt>Bebidas ({bebidas.unidades})</dt>
             <dd>{formatPrice(bebidas.valor)}</dd>
           </div>
         )}

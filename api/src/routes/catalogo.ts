@@ -24,8 +24,10 @@ export const catalogoRoutes: FastifyPluginAsyncZod = async (app) => {
     async () => listarSabores(),
   );
 
-  app.get("/valores", { schema: { response: { 200: valoresRespostaSchema } } }, async () =>
-    obterValores(),
+  app.get(
+    "/valores",
+    { schema: { response: { 200: valoresRespostaSchema } } },
+    async () => obterValores(),
   );
 
   app.get(
@@ -46,5 +48,9 @@ export const catalogoRoutes: FastifyPluginAsyncZod = async (app) => {
     async () => obterFuncionamento(),
   );
 
-  app.get("/pix", { schema: { response: { 200: pixRespostaSchema } } }, async () => obterPix());
+  app.get(
+    "/pix",
+    { schema: { response: { 200: pixRespostaSchema } } },
+    async () => obterPix(),
+  );
 };

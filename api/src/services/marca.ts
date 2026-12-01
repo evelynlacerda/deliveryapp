@@ -14,8 +14,14 @@ export async function obterMarca() {
   return {
     nome: env.MODO_DEMO ? NOME_DEMO : config.nomeMarca,
     nomeBloqueado: env.MODO_DEMO,
-    logoVersao: config.logoDados && config.logoAtualizadaEm ? config.logoAtualizadaEm.getTime() : null,
-    logoEscuraVersao: config.logoEscuraDados && config.logoEscuraAtualizadaEm ? config.logoEscuraAtualizadaEm.getTime() : null,
+    logoVersao:
+      config.logoDados && config.logoAtualizadaEm
+        ? config.logoAtualizadaEm.getTime()
+        : null,
+    logoEscuraVersao:
+      config.logoEscuraDados && config.logoEscuraAtualizadaEm
+        ? config.logoEscuraAtualizadaEm.getTime()
+        : null,
     cores: cores?.success ? cores.data : null,
   };
 }
@@ -31,12 +37,22 @@ export async function obterLogo(modo: ModoLogo = "claro") {
 export async function atualizarMarca(dados: { nome: string; cores: unknown }) {
   await prisma.configuracao.update({
     where: { id: 1 },
-    data: { ...(!env.MODO_DEMO && { nomeMarca: dados.nome }), cores: dados.cores === null ? Prisma.DbNull : (dados.cores as Prisma.InputJsonValue) },
+    data: {
+      ...(!env.MODO_DEMO && { nomeMarca: dados.nome }),
+      cores:
+        dados.cores === null
+          ? Prisma.DbNull
+          : (dados.cores as Prisma.InputJsonValue),
+    },
   });
   return obterMarca();
 }
 
-export async function salvarLogo(modo: ModoLogo, tipo: TipoLogo, base64: string) {
+export async function salvarLogo(
+  modo: ModoLogo,
+  tipo: TipoLogo,
+  base64: string,
+) {
   const dados = Buffer.from(base64, "base64");
   validarLogo(tipo, dados);
 
@@ -44,7 +60,11 @@ export async function salvarLogo(modo: ModoLogo, tipo: TipoLogo, base64: string)
     where: { id: 1 },
     data:
       modo === "escuro"
-        ? { logoEscuraDados: dados, logoEscuraTipo: tipo, logoEscuraAtualizadaEm: new Date() }
+        ? {
+            logoEscuraDados: dados,
+            logoEscuraTipo: tipo,
+            logoEscuraAtualizadaEm: new Date(),
+          }
         : { logoDados: dados, logoTipo: tipo, logoAtualizadaEm: new Date() },
   });
   return obterMarca();
@@ -55,7 +75,11 @@ export async function removerLogo(modo: ModoLogo) {
     where: { id: 1 },
     data:
       modo === "escuro"
-        ? { logoEscuraDados: null, logoEscuraTipo: null, logoEscuraAtualizadaEm: null }
+        ? {
+            logoEscuraDados: null,
+            logoEscuraTipo: null,
+            logoEscuraAtualizadaEm: null,
+          }
         : { logoDados: null, logoTipo: null, logoAtualizadaEm: null },
   });
   return obterMarca();

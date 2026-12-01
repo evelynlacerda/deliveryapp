@@ -28,7 +28,11 @@ export const cronRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (request, reply) => {
       if (!env.CRON_SECRET) {
-        return reply.code(503).send({ mensagem: "Limpeza agendada desligada (CRON_SECRET não definido)." });
+        return reply
+          .code(503)
+          .send({
+            mensagem: "Limpeza agendada desligada (CRON_SECRET não definido).",
+          });
       }
       if (!segredoConfere(request.headers.authorization, env.CRON_SECRET)) {
         return reply.code(401).send({ mensagem: "Não autorizado." });

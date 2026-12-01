@@ -16,7 +16,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await (await obterPrisma()).pedido.deleteMany({ where: { codigo: { in: codigosCriados } } });
+  await (
+    await obterPrisma()
+  ).pedido.deleteMany({ where: { codigo: { in: codigosCriados } } });
   await encerrar(app);
 });
 
@@ -30,7 +32,12 @@ const pedido = {
 
 describe("pagamento em dinheiro", () => {
   it("com troco: guarda para quanto o cliente precisa de troco", async () => {
-    const res = await postPedido({ ...pedido, formaPagamento: "DINHEIRO", precisaTroco: true, trocoPara: 50 });
+    const res = await postPedido({
+      ...pedido,
+      formaPagamento: "DINHEIRO",
+      precisaTroco: true,
+      trocoPara: 50,
+    });
 
     expect(res.statusCode).toBe(201);
     expect(res.json()).toMatchObject({
@@ -42,14 +49,22 @@ describe("pagamento em dinheiro", () => {
   });
 
   it("sem troco", async () => {
-    const res = await postPedido({ ...pedido, formaPagamento: "DINHEIRO", precisaTroco: false });
+    const res = await postPedido({
+      ...pedido,
+      formaPagamento: "DINHEIRO",
+      precisaTroco: false,
+    });
 
     expect(res.statusCode).toBe(201);
     expect(res.json().troco).toEqual({ precisa: false, para: null });
   });
 
   it("com troco, mas sem informar o valor: 400", async () => {
-    const res = await postPedido({ ...pedido, formaPagamento: "DINHEIRO", precisaTroco: true });
+    const res = await postPedido({
+      ...pedido,
+      formaPagamento: "DINHEIRO",
+      precisaTroco: true,
+    });
 
     expect(res.statusCode).toBe(400);
     expect(res.json().erros[0]).toMatchObject({
@@ -59,10 +74,17 @@ describe("pagamento em dinheiro", () => {
   });
 
   it("troco para valor menor ou igual ao total do pedido: 400", async () => {
-    const res = await postPedido({ ...pedido, formaPagamento: "DINHEIRO", precisaTroco: true, trocoPara: 13 });
+    const res = await postPedido({
+      ...pedido,
+      formaPagamento: "DINHEIRO",
+      precisaTroco: true,
+      trocoPara: 13,
+    });
 
     expect(res.statusCode).toBe(400);
-    expect(res.json().mensagem).toContain("O valor para o troco deve ser maior que o total do pedido");
+    expect(res.json().mensagem).toContain(
+      "O valor para o troco deve ser maior que o total do pedido",
+    );
   });
 });
 
@@ -85,11 +107,21 @@ describe("pagamento no cartão", () => {
     const res = await postPedido({ ...pedido, formaPagamento: "CARTAO" });
 
     expect(res.statusCode).toBe(201);
-    expect(res.json()).toMatchObject({ status: "AGUARDANDO", formaPagamento: "CARTAO", troco: null, instrucaoPix: null });
+    expect(res.json()).toMatchObject({
+      status: "AGUARDANDO",
+      formaPagamento: "CARTAO",
+      troco: null,
+      instrucaoPix: null,
+    });
   });
 
   it("ignora troco enviado junto com o cartão", async () => {
-    const res = await postPedido({ ...pedido, formaPagamento: "CARTAO", precisaTroco: true, trocoPara: 50 });
+    const res = await postPedido({
+      ...pedido,
+      formaPagamento: "CARTAO",
+      precisaTroco: true,
+      trocoPara: 50,
+    });
 
     expect(res.statusCode).toBe(201);
     expect(res.json().troco).toBeNull();

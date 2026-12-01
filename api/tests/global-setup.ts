@@ -14,7 +14,10 @@ export default function setup() {
     execSync("npx prisma migrate deploy", { env, stdio: "inherit" });
     execSync("npx tsx prisma/seed.ts", { env, stdio: "inherit" });
   } catch (erro) {
-    console.error("\nFalha ao preparar o banco de testes:", erro instanceof Error ? erro.message : erro);
+    console.error(
+      "\nFalha ao preparar o banco de testes:",
+      erro instanceof Error ? erro.message : erro,
+    );
     process.exit(1);
   }
 }

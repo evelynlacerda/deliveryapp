@@ -10,8 +10,13 @@ const NOME_DO_TIPO: Record<TipoChavePix, string> = {
   ALEATORIA: "chave aleatória (formato UUID)",
 };
 
-export const saborRespostaSchema = z.object({ id: z.number(), nome: z.string() });
-export const saborAdminRespostaSchema = saborRespostaSchema.extend({ ativo: z.boolean() });
+export const saborRespostaSchema = z.object({
+  id: z.number(),
+  nome: z.string(),
+});
+export const saborAdminRespostaSchema = saborRespostaSchema.extend({
+  ativo: z.boolean(),
+});
 
 export const valoresRespostaSchema = z.object({
   faixas: z.array(z.object({ quantidade: z.number(), valor: z.string() })),
@@ -21,7 +26,10 @@ export const valoresRespostaSchema = z.object({
   passo: z.number(),
 });
 
-export const tempoPreparoRespostaSchema = z.object({ minimoMin: z.number(), maximoMin: z.number() });
+export const tempoPreparoRespostaSchema = z.object({
+  minimoMin: z.number(),
+  maximoMin: z.number(),
+});
 
 export const taxasEntregaRespostaSchema = z.object({
   taxaAte49: z.string(),
@@ -71,7 +79,9 @@ const whatsappSchema = z
   .max(30)
   .transform((v) => {
     const digitos = v.replace(/\D/g, "");
-    return digitos.length >= 12 && digitos.startsWith("55") ? digitos.slice(2) : digitos;
+    return digitos.length >= 12 && digitos.startsWith("55")
+      ? digitos.slice(2)
+      : digitos;
   })
   .pipe(z.string().regex(/^(\d{10,11})?$/, "Informe o WhatsApp com DDD."))
   .transform((v) => (v === "" ? null : v))
@@ -98,7 +108,10 @@ export const atualizarPixSchema = z
       });
     }
   })
-  .transform((pix) => ({ ...pix, chave: normalizarChavePix(pix.tipo, pix.chave)! }));
+  .transform((pix) => ({
+    ...pix,
+    chave: normalizarChavePix(pix.tipo, pix.chave)!,
+  }));
 
 // Valor em reais com no máximo 2 casas decimais (ex.: 7, 7.5, 7.00).
 const valorEmReais = (max: number) =>
@@ -106,7 +119,10 @@ const valorEmReais = (max: number) =>
     .number()
     .min(0)
     .max(max)
-    .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, "Use no máximo 2 casas decimais.");
+    .refine(
+      (v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6,
+      "Use no máximo 2 casas decimais.",
+    );
 
 export const atualizarTempoPreparoSchema = z
   .object({
@@ -123,7 +139,9 @@ export const atualizarTaxasEntregaSchema = z.object({
   taxaDe50a199: valorEmReais(1000),
 });
 
-const horario = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use o formato HH:MM (ex.: 08:00).");
+const horario = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use o formato HH:MM (ex.: 08:00).");
 
 export const atualizarFuncionamentoSchema = z
   .object({
@@ -141,10 +159,15 @@ export const atualizarFuncionamentoSchema = z
     if ((f.horarioAbertura === null) !== (f.horarioFechamento === null)) {
       ctx.addIssue({
         code: "custom",
-        path: [f.horarioAbertura === null ? "horarioAbertura" : "horarioFechamento"],
+        path: [
+          f.horarioAbertura === null ? "horarioAbertura" : "horarioFechamento",
+        ],
         message: "Informe a abertura e o fechamento, ou deixe os dois vazios.",
       });
-    } else if (f.horarioAbertura !== null && f.horarioAbertura === f.horarioFechamento) {
+    } else if (
+      f.horarioAbertura !== null &&
+      f.horarioAbertura === f.horarioFechamento
+    ) {
       ctx.addIssue({
         code: "custom",
         path: ["horarioFechamento"],
@@ -161,10 +184,15 @@ export const atualizarEnderecoRetiradaSchema = z.object({
     .transform((v) => (v === "" ? null : v)),
 });
 
-export const criarSaborSchema = z.object({ nome: z.string().trim().min(2).max(80) });
+export const criarSaborSchema = z.object({
+  nome: z.string().trim().min(2).max(80),
+});
 
 export const atualizarSaborSchema = z
-  .object({ nome: z.string().trim().min(2).max(80).optional(), ativo: z.boolean().optional() })
+  .object({
+    nome: z.string().trim().min(2).max(80).optional(),
+    ativo: z.boolean().optional(),
+  })
   .refine((s) => s.nome !== undefined || s.ativo !== undefined, {
     message: "Informe o nome e/ou o campo ativo.",
   });
@@ -177,7 +205,15 @@ const QUANTIDADES_DA_TABELA = Array.from(
 // A tabela completa (10, 20, ..., 100) é enviada de uma vez, para nunca ficar uma faixa sem preço.
 export const atualizarValoresSchema = z.object({
   faixas: z
-    .array(z.object({ quantidade: z.number().int(), valor: valorEmReais(100000).refine((v) => v > 0, "O valor deve ser maior que zero.") }))
+    .array(
+      z.object({
+        quantidade: z.number().int(),
+        valor: valorEmReais(100000).refine(
+          (v) => v > 0,
+          "O valor deve ser maior que zero.",
+        ),
+      }),
+    )
     .refine(
       (faixas) => {
         const enviadas = faixas.map((f) => f.quantidade).sort((a, b) => a - b);
@@ -188,5 +224,8 @@ export const atualizarValoresSchema = z.object({
       },
       `Envie exatamente as faixas: ${QUANTIDADES_DA_TABELA.join(", ")}.`,
     ),
-  valorUnidadeAcimaDe100: valorEmReais(1000).refine((v) => v > 0, "O valor deve ser maior que zero."),
+  valorUnidadeAcimaDe100: valorEmReais(1000).refine(
+    (v) => v > 0,
+    "O valor deve ser maior que zero.",
+  ),
 });

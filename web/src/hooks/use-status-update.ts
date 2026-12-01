@@ -1,22 +1,26 @@
-import { useState } from 'react'
-import { api } from '@/lib/api'
-import type { PedidoAdmin, StatusPedido } from '@/types/types'
+import { useState } from "react";
+import { api } from "@/lib/api";
+import type { PedidoAdmin, StatusPedido } from "@/types/types";
 
 export function useStatusUpdate(onUpdated: (pedido: PedidoAdmin) => void) {
-  const [busy, setBusy] = useState<string | null>(null)
-  const [error, setError] = useState('')
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState("");
 
   async function update(codigo: string, status: StatusPedido) {
-    setBusy(codigo)
-    setError('')
+    setBusy(codigo);
+    setError("");
     try {
-      onUpdated(await api.atualizarStatus(codigo, status))
+      onUpdated(await api.atualizarStatus(codigo, status));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível atualizar o status.')
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível atualizar o status.",
+      );
     } finally {
-      setBusy(null)
+      setBusy(null);
     }
   }
 
-  return { update, busy, error }
+  return { update, busy, error };
 }
